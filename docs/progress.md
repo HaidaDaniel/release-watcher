@@ -82,3 +82,9 @@ APK v0.5.2 typed 0016 as `release`, whose template asks for hosted CI, a tag and
 ## Next step
 
 Remaining backlog: redeploy on the NAS so MCP autostart takes effect (task 0028 repository fix is local only), Hermes remote MCP acceptance (task 0026), Whoosh Core deployment spike (task 0008), Whoosh vs ResLedger comparison (task 0009), and future sources/content delivery. Media Core documentation is complete in its separate repository. See docs/roadmap.md.
+
+## APK tooling upgrade 0.5.2 to 0.6.3 (2026-12-01)
+
+- 0029 upgraded the development tooling pin to the immutable `v0.6.3` tag (annotated `7a10aa9`, peeled commit `aee63e91a1decd57598e376bfd94ba4fb7f21b55`); the lock resolves that exact codeload commit and `apk --version` reports `0.6.3`.
+- `apk adopt --apply` added the two canonical bookkeeping ignore entries; `apk sync --write` updated generated `AGENTS.md` to the v0.6.3 wording while preserving project rules. `apk lint --json` reports zero findings and `apk doctor` passes.
+- Go build, vet and tests pass unchanged. No runtime, migration, deploy or release file changed.

@@ -10,6 +10,10 @@ Repository docs and task files are the source of truth.
 - Stay inside the task allowed files.
 - Do not add dependencies without updating docs/decisions.md.
 - Update docs/progress.md when task status changes.
+- Use `<repo>/tmp/apk/` for intermediate research, reproducers, temporary scripts, and notes; keep required reports, evidence, and final artifacts outside ignored scratch.
+- Match CI to project stage and explicit requirements: do not mandate hosted CI for discovery or MVP without a concrete reason; preserve quality.required and approved CI contracts.
+- Use the backlog for durable future ideas only when the human asks; never auto-promote backlog items or treat them as executable tasks.
+- Use document proposals for optional engineering ideas, research, experiments, and future documentation plans only when the human asks to preserve information; never auto-accept a proposal or treat it as canonical or implemented.
 
 ## Default Style
 
@@ -22,7 +26,10 @@ Repository docs and task files are the source of truth.
 - Register agent before task work: pnpm exec apk agent register --id <id> --platform <platform> --model <model>.
 - Claim tasks with registered owner: pnpm exec apk claim <task-id> --owner <agent-id>.
 - Before claiming another mutable task in the same checkout, release the current doing/review task first.
-- Use a separate Git worktree for true parallel mutable tasks.
+- Use `apk workspaces prepare --task <task-id> --owner <agent-id>` for true parallel mutable work; execute the task in the managed checkout cwd returned by the coordinator.
+- Managed workspaces live under the canonical primary checkout's `.apk-workspaces/` base. Use one mutable task per checkout and keep task scratch under that checkout's `tmp/apk/`.
+- Creating sibling project copies, independent clones, or manual worktrees outside the assigned checkout and the canonical `.apk-workspaces/` base requires explicit operator approval; do not create them by default.
+- Keep durable evidence in its declared repository location, not in scratch. APK policy, generated instructions, and Git/worktree containment are cooperative controls, not OS-level sandboxing or filesystem isolation.
 - Tasks in `doing` and `review` states require a registered owner.
 - Use pnpm exec apk release, pnpm exec apk block, pnpm exec apk review, pnpm exec apk done, pnpm exec apk cancel with --owner.
 - Task state changes are protected by .tasks/.apk.lock.
