@@ -1,6 +1,6 @@
 # Task 0030 - Fix TLS CA and leaf certificate generation
 
-State: doing
+State: done
 Owner: opencode-primary-hy4
 Mode: mvp
 Lane: implementation

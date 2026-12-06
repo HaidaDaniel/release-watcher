@@ -1,7 +1,7 @@
 # Task 0032 - Safe idempotent TLS CA migration and rollout runbook
 
-State: doing
-Owner: opencode-primary-hy4
+State: blocked
+Owner: none
 Mode: mvp
 Lane: implementation
 Type: migration
@@ -102,3 +102,4 @@ Provide and locally validate an idempotent, backup-first CA reissue/migration th
 
 - Prefer reversible, idempotent steps.
 - Select runnable host-repository checks with --verification-json; template shell commands are examples. Prefer focused feedback and a non-overlapping final set; do not repeat a suite through test, coverage, quality, and release aggregates. Report checks must execute the relevant tests and produce the declared artifact in one host command. Preserve required domain evidence.
+- block: Local migration/runbook and all deterministic checks pass, but the required live check nas-live-migration cannot be executed: SSH password auth to NAS 192.168.0.94 is unavailable and no authorized Hermes host access was provided. Live TLS backup/migration, Hermes CA trust update, real MCP handshake and cron verification remain operator-owned. No evidence fabricated, no APK gate bypassed.

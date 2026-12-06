@@ -1,6 +1,6 @@
 # Task 0031 - Add strict X.509 regression tests for TLS chain
 
-State: doing
+State: done
 Owner: opencode-primary-hy4
 Mode: mvp
 Lane: implementation
