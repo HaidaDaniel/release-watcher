@@ -1,0 +1,14 @@
+# Legacy CA configuration: reproduces the original defect where the CA had
+# Basic Constraints CA:TRUE but no Key Usage extension. Used only by tests.
+[ req ]
+distinguished_name = dn
+prompt = no
+x509_extensions = ca_ext
+
+[ dn ]
+CN = Release Watcher MCP CA
+
+[ ca_ext ]
+basicConstraints = critical,CA:TRUE
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always

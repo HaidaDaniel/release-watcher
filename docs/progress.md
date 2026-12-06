@@ -83,6 +83,12 @@ APK v0.5.2 typed 0016 as `release`, whose template asks for hosted CI, a tag and
 
 Remaining backlog: redeploy on the NAS so MCP autostart takes effect (task 0028 repository fix is local only), Hermes remote MCP acceptance (task 0026), Whoosh Core deployment spike (task 0008), Whoosh vs ResLedger comparison (task 0009), and future sources/content delivery. Media Core documentation is complete in its separate repository. See docs/roadmap.md.
 
+## TLS/PKI repair for Hermes (2026-12-06)
+
+- Root cause confirmed from the original scratch artifacts: the CA at `tmp/mcp-tls/ca.crt` has `Basic Constraints critical CA:TRUE` and SKI/AKI, but no Key Usage extension; strict Python 3.14 validation therefore rejects it. The leaf already has correct SAN, Key Usage, EKU, SKI and AKI.
+- Repository-owned CA/leaf configs, generator, strict verifier and migration script are implemented under `deploy/hermes/tls/`, `scripts/` and `tests/tls/`. Local strict validation, fresh-install, existing-install, idempotent re-run, rollback and mismatch scenarios pass. The existing leaf is preserved byte-for-byte, so no binary rebuild or application restart is needed; only Hermes CA trust must be updated.
+- Live NAS backup/migration, Hermes trust update and the real MCP handshake remain blocked because no authorized SSH access to `192.168.0.94` or Hermes host was available. See task 0032 and `deploy/hermes/TLS-RECOVERY.md`.
+
 ## APK tooling upgrade 0.5.2 to 0.6.3 (2026-12-01)
 
 - 0029 upgraded the development tooling pin to the immutable `v0.6.3` tag (annotated `7a10aa9`, peeled commit `aee63e91a1decd57598e376bfd94ba4fb7f21b55`); the lock resolves that exact codeload commit and `apk --version` reports `0.6.3`.

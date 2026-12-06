@@ -41,6 +41,11 @@ sudo update-ca-certificates
 If Hermes uses its own Python trust store, set `SSL_CERT_FILE` to the copied
 `mcp-ca.crt` for the Hermes process. Never use `ssl_verify: false`.
 
+After the 2026-12-06 CA Key Usage fix, re-copy the CA and update trust even if
+the previous CA was already trusted: the certificate bytes changed. The leaf,
+token and MCP service did not change, so no MCP restart is required. Strict
+validation details and the recovery procedure are in `TLS-RECOVERY.md`.
+
 The LAN endpoint is `https://<NAS_LAN_IP>:8742/mcp`. It is bound to the NAS LAN
 interface and restricted to the LAN CIDR; port 8741 itself remains loopback and
 there is no public internet exposure.

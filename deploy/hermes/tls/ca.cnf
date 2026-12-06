@@ -1,0 +1,13 @@
+[ req ]
+distinguished_name = dn
+prompt = no
+x509_extensions = ca_ext
+
+[ dn ]
+CN = Release Watcher MCP CA
+
+[ ca_ext ]
+basicConstraints = critical,CA:TRUE
+keyUsage = critical,keyCertSign,cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always

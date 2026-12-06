@@ -156,6 +156,44 @@ non-loopback Host, add that host to `RELEASE_WATCHER_MCP_ALLOWED_HOSTS`; allow
 browser origins only when a browser client is intentionally used. Do not use
 `ssl_verify: false`.
 
+## MCP TLS certificate contract (2026-12-06)
+
+The repository owns the CA and leaf certificate contract in
+`deploy/hermes/tls/ca.cnf` and `deploy/hermes/tls/leaf.cnf`, with
+`scripts/generate-mcp-tls.sh` for generation and
+`tests/tls/verify-strict.sh` for strict validation. The CA must have
+`basicConstraints = critical,CA:TRUE` and
+`keyUsage = critical,keyCertSign,cRLSign`, plus SKI and AKI. The leaf must have
+the LAN IP/DNS SANs, `digitalSignature,keyEncipherment`, `serverAuth` EKU,
+SKI and an AKI matching the CA SKI. Original CA certificates lacked Key Usage,
+which makes Python 3.14 strict validation fail with
+`CERTIFICATE_VERIFY_FAILED: CA cert does not include key usage extension`
+even though older Python chains accept them.
+
+For a fresh install:
+
+```sh
+scripts/generate-mcp-tls.sh --out /etc/release-watcher/tls --mode fresh
+tests/tls/verify-strict.sh /etc/release-watcher/tls/mcp-ca.crt \
+  /etc/release-watcher/tls/mcp-server.crt 192.168.0.94
+```
+
+Private keys stay `0600` in the TLS directory and are never committed. Update
+SAN values in `deploy/hermes/tls/leaf.cnf` when the LAN IP or hostnames change.
+
+### Existing installation and safe migration
+
+`scripts/migrate-mcp-tls.sh --dir /etc/release-watcher/tls` backs up the live
+artifacts, reissues the CA certificate from the existing CA private key, and
+verifies the full chain before replacing anything. Because SKI is derived from
+the existing public key, the SKI/AKI value is unchanged, so the existing leaf
+certificate verifies under the reissued CA without being rebuilt. The Release
+Watcher binary, the MCP API, the SQLite database and the MCP systemd service
+are untouched; no application restart is required. Only the public CA trust on
+Hermes must be updated. Use `--verify-only` to check without changes and
+`--backup-dir` to choose an explicit backup location. Restore the backup
+directory to roll back. See `deploy/hermes/TLS-RECOVERY.md`.
+
 ## Deployed MCP service (2026-11-06)
 
 - Artifact: `0.2.0`, commit `c7f996b30d9e055ad71511307bbdd77184c667c9`,

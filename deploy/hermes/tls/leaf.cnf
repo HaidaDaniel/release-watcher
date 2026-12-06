@@ -1,0 +1,15 @@
+# Leaf extensions for the Release Watcher MCP TLS endpoint.
+# Override SAN_HOSTS/SAN_IPS via the generator script; this file is the
+# repository-owned contract for leaf Key Usage, EKU, SKI and AKI.
+[ leaf_ext ]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+subjectAltName = @san
+
+[ san ]
+IP.1 = 192.168.0.94
+DNS.1 = vdndisk
+DNS.2 = vdndisk.local
