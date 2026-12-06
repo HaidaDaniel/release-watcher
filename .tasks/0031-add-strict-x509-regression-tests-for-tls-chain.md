@@ -1,7 +1,7 @@
 # Task 0031 - Add strict X.509 regression tests for TLS chain
 
-State: todo
-Owner: none
+State: doing
+Owner: opencode-primary-hy4
 Mode: mvp
 Lane: implementation
 Type: test
@@ -38,17 +38,14 @@ Add regression tests that fail on the original CA defect using strict OpenSSL an
 
 ## Steps
 
-1. Create strict verification script; add negative fixture with CA missing Key Usage; assert critical CA flags and keyCertSign/cRLSign; verify AKI/SKI chain match
-2. issuer and serial; add Python 3.13+ strict verification when available
+1. Create the strict verification script and a negative CA fixture without Key Usage.
+2. Assert critical CA flags, keyCertSign and cRLSign, AKI/SKI match, issuer equality and distinct serials.
+3. Add conditional Python 3.13+ strict verification and wrap the suite in `go test ./tests/tls/...`.
 
 ## Acceptance criteria
 
-- Original CA fixture fails; fixed CA passes; tests check AKI/SKI
-- issuer
-- serial
-- SAN
-- KU
-- EKU; tests run locally and integrate with verify-push
+- The original-CA fixture fails strict validation and a fixed CA passes.
+- Tests check AKI/SKI, issuer, serial, SAN, KU and EKU and run locally via `go test ./tests/tls/...`.
 
 ## Invariants
 
@@ -56,7 +53,7 @@ Add regression tests that fail on the original CA defect using strict OpenSSL an
 
 ## Verification
 
-- `{"id":"tls-regression","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test ./tests/tls/... && bash tests/tls/verify-strict.sh","evidenceRef":"local TLS regression run"}`
+- `{"id":"tls-regression","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test ./tests/tls/... && bash tests/tls/migration-scenarios.sh","evidenceRef":"local TLS regression and scenario run"}`
 - `{"id":"apk-lint","type":"automated","required":true,"environment":"local","profile":"report","apkOperation":"lint"}`
 
 ## Documentation updates
