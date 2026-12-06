@@ -89,6 +89,7 @@ Remaining backlog: redeploy on the NAS so MCP autostart takes effect (task 0028 
 - Repository-owned CA/leaf configs, generator, strict verifier and migration script are implemented under `deploy/hermes/tls/`, `scripts/` and `tests/tls/`. Local strict validation, fresh-install, existing-install, idempotent re-run, rollback and mismatch scenarios pass. The existing leaf is preserved byte-for-byte, so no binary rebuild or application restart is needed; only Hermes CA trust must be updated.
 - Regression tests cover the broken CA fixture, strict chain validation and all migration scenarios via `go test ./tests/tls/...`; tasks 0030 and 0031 are done with current independent review and APK gate pass.
 - Live NAS backup/migration, Hermes trust update and the real MCP handshake remain blocked because no authorized SSH access to `192.168.0.94` or Hermes host was available. Task 0032 stays open with its live-evidence gate intentionally unsatisfied; see `deploy/hermes/TLS-RECOVERY.md`.
+- Patch release preparation: candidate `933d1e728b31afb70dc303d364656e7a09894688` is published on `origin/main`. No binary source, MCP API, database or architecture changed, so no new Go binary version or tag is claimed; the patch is the TLS contract, generator, strict tests and recovery runbook. A binary patch version is not needed to deliver this fix and would falsely imply a rebuilt application.
 
 ## APK tooling upgrade 0.5.2 to 0.6.3 (2026-12-01)
 
