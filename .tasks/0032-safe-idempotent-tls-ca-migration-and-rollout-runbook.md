@@ -1,7 +1,7 @@
 # Task 0032 - Safe idempotent TLS CA migration and rollout runbook
 
-State: todo
-Owner: none
+State: doing
+Owner: opencode-primary-hy4
 Mode: mvp
 Lane: implementation
 Type: migration
@@ -69,7 +69,8 @@ Provide and locally validate an idempotent, backup-first CA reissue/migration th
 
 ## Required evidence
 
-- local migration scenario results
+- local migration scenario results.
+- live NAS backup/migration record, Hermes CA trust update and real MCP handshake transcript. These require operator access to `192.168.0.94` and the Hermes host and are not available in this checkout; the task remains blocked until they are supplied.
 
 ## Review questions
 
@@ -88,6 +89,7 @@ Provide and locally validate an idempotent, backup-first CA reissue/migration th
 - `{"id":"migration-scenarios","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"bash tests/tls/migration-scenarios.sh","evidenceRef":"local migration scenarios run"}`
 - `{"id":"apk-lint","type":"automated","required":true,"environment":"local","profile":"report","apkOperation":"lint"}`
 - `{"id":"push-checks","type":"automated","required":true,"environment":"local","profile":"report","command":"scripts/verify-push.sh","evidenceRef":"local scripts/verify-push.sh run"}`
+- `{"id":"nas-live-migration","type":"manual","required":true,"environment":"live","profile":"trusted","instruction":"Back up and migrate the live TLS artifacts on 192.168.0.94, update Hermes CA trust, verify the real MCP handshake, tools list, a read-only call and the cron monitor; record the transcript.","evidenceRef":"NAS TLS migration and Hermes MCP handshake transcript"}`
 
 ## Documentation updates
 
