@@ -143,3 +143,26 @@ func TestTrustedCatalogFallbackAndTombstone(t *testing.T) {
 		t.Fatalf("transitions %+v", docs)
 	}
 }
+
+func TestCountOnlyUntilFirstCompletePageSet(t *testing.T) {
+	n := newNaroFixture(t, chapterTitles(3))
+	n.setFailCatalog(true)
+	env := newTestEnv(t, n)
+	id := addNaro(t, env, nil).WatchID
+	n.setFailCatalog(false)
+	for _, visible := range []int{1, 2} {
+		n.showFirst(visible)
+		r := scanID(t, env, id)
+		show := mustShow(t, env, id)
+		duplicate := addNaro(t, env, nil)
+		if r.EventsCreated != 0 || r.Failed != 0 || show.Watch.Mode != "count_only" || duplicate.BaselineReleases != 3 || duplicate.WatchID != id || show.Observation.ObservedCount != int64(visible) || show.Observation.LastGoodGeneration != nil {
+			t.Fatalf("premature promotion %+v %+v", show, duplicate)
+		}
+	}
+	n.showFirst(0)
+	r := scanID(t, env, id)
+	show := mustShow(t, env, id)
+	if r.EventsCreated != 0 || r.Failed != 0 || !show.Observation.Complete || len(show.Releases) != 3 || show.Watch.Mode != "catalog" {
+		t.Fatalf("recovery %+v", show)
+	}
+}

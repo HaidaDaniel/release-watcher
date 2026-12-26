@@ -46,6 +46,11 @@ func CompareObserved(pub *domain.Publication, watch *domain.Watch, work *domain.
 		if pub == nil || watch == nil || work == nil || !snapshot.Mode.Valid() {
 			return Change{}, fmt.Errorf("scan: invalid reconciliation input")
 		}
+		// The observation records the visible prefix, but a partial
+		// recovery cannot promote a count-only watch or reset its baseline.
+		if watch.Mode == domain.ModeCountOnly && snapshot.Mode == domain.ModeCatalog && !snapshot.Complete {
+			return Change{Mode: domain.ModeCountOnly}, nil
+		}
 		return reconcile(pub.ID, snapshot, existing, now), nil
 	}
 	return Compare(pub, watch, work, snapshot, existing, now)
