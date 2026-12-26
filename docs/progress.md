@@ -102,3 +102,7 @@ Remaining backlog: redeploy on the NAS so MCP autostart takes effect (task 0028 
 The root lockfile selects the reviewed APK source `773b69a` for Supervised
 tasks. Check a frozen install and the task verification record before
 handoff. Project enrollment and permission to run a task remain separate.
+
+## Unified Media Library W0
+
+Registered W1 provider tasks 0035–0040 on the isolated planning branch. No execution, deployment or change to 0034. See [integration notes](media-core-w0.md).
