@@ -9,18 +9,18 @@ importers:
   .:
     devDependencies:
       agentic-project-kit:
-        specifier: github:HaidaDaniel/AgenticProjectKit#v0.6.3
-        version: https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/aee63e91a1decd57598e376bfd94ba4fb7f21b55
+        specifier: github:HaidaDaniel/AgenticProjectKit#773b69aee32ba1882299dcc8db797da3dbfa6eaa
+        version: https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/773b69aee32ba1882299dcc8db797da3dbfa6eaa
       lefthook:
         specifier: ^2.2.2
         version: 2.2.2
 
 packages:
 
-  agentic-project-kit@https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/aee63e91a1decd57598e376bfd94ba4fb7f21b55:
-    resolution: {tarball: https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/aee63e91a1decd57598e376bfd94ba4fb7f21b55}
-    version: 0.6.3
-    engines: {node: '>=22.22.1'}
+  agentic-project-kit@https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/773b69aee32ba1882299dcc8db797da3dbfa6eaa:
+    resolution: {gitHosted: true, integrity: sha512-LkfXPwP8w88HITKc2TC2XU54Cklq9qsP5wgNX9plMECSqz3FjKq/pY6rdZgM3TiLu6g1rV5AKpU2iHgARw1nqg==, tarball: https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/773b69aee32ba1882299dcc8db797da3dbfa6eaa}
+    version: 0.6.6
+    engines: {node: '>=22.22.1', pnpm: ^12.29.0}
     hasBin: true
 
   handlebars@4.7.10:
@@ -107,7 +107,7 @@ packages:
 
 snapshots:
 
-  agentic-project-kit@https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/aee63e91a1decd57598e376bfd94ba4fb7f21b55:
+  agentic-project-kit@https://codeload.github.com/HaidaDaniel/AgenticProjectKit/tar.gz/773b69aee32ba1882299dcc8db797da3dbfa6eaa:
     dependencies:
       handlebars: 4.7.10
 

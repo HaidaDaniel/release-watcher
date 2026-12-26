@@ -96,3 +96,9 @@ Remaining backlog: redeploy on the NAS so MCP autostart takes effect (task 0028 
 - 0029 upgraded the development tooling pin to the immutable `v0.6.3` tag (annotated `7a10aa9`, peeled commit `aee63e91a1decd57598e376bfd94ba4fb7f21b55`); the lock resolves that exact codeload commit and `apk --version` reports `0.6.3`.
 - `apk adopt --apply` added the two canonical bookkeeping ignore entries; `apk sync --write` updated generated `AGENTS.md` to the v0.6.3 wording while preserving project rules. `apk lint --json` reports zero findings and `apk doctor` passes.
 - Go build, vet and tests pass unchanged. No runtime, migration, deploy or release file changed.
+
+## 0033 · APK development tooling
+
+The root lockfile selects the reviewed APK source `773b69a` for Supervised
+tasks. Check a frozen install and the task verification record before
+handoff. Project enrollment and permission to run a task remain separate.

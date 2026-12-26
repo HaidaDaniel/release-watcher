@@ -237,3 +237,14 @@ Architecture and dependency decisions for Release Watcher. Add a new entry for e
 - Context: The LAN HTTPS endpoint at `192.168.0.94:8742` used a self-signed CA generated outside the repository. That CA had `Basic Constraints critical CA:TRUE` but no Key Usage extension. Older Python chains accept it, but Hermes on Python 3.14 with strict validation fails with `CERTIFICATE_VERIFY_FAILED: CA cert does not include key usage extension`. No application code, MCP API, database or architecture change is involved.
 - Decision: Keep the CA and leaf certificate contract in `deploy/hermes/tls/ca.cnf` and `leaf.cnf`, with `scripts/generate-mcp-tls.sh` for generation and `tests/tls/verify-strict.sh` for strict validation. The CA must carry critical `CA:TRUE`, critical `keyCertSign,cRLSign`, SKI and AKI; the leaf keeps its LAN SANs, `digitalSignature,keyEncipherment`, `serverAuth` EKU and matching AKI. For an existing installation, reissue the CA from the preserved private key: the SKI is derived from that key, so it remains identical, the existing leaf's AKI and issuer stay valid, and the leaf, nginx config, binary and MCP service need not change. Only Hermes CA trust must be updated. TLS verification and `VERIFY_X509_STRICT` are never disabled or weakened; no Python downgrade is used.
 - Consequences: Strict clients can validate the chain; fresh installs and migrations are idempotent, backup-first and rollback-safe. A key/certificate mismatch aborts the migration before replacing anything. Live NAS backup/migration and Hermes trust update require operator access and are not claimed by the repository change. See `deploy/hermes/TLS-RECOVERY.md`.
+
+## APK for Supervised tasks · 0033
+
+Pin the root development CLI to `773b69aee32ba1882299dcc8db797da3dbfa6eaa`.
+Orchestrator checks the source, tarball integrity and installed CLI before
+it selects a task. A version banner of `0.6.6` alone cannot identify that
+build. Keep application dependencies and deployment unchanged.
+
+To roll back, restore `github:HaidaDaniel/AgenticProjectKit#v0.6.3` and its lockfile together.
+Run a frozen install before using the restored CLI. Keep local task
+evidence and recheck eligibility before delegating work.
