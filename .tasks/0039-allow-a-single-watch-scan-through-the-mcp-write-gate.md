@@ -9,7 +9,7 @@ Scope: internal,tests
 Risk: high
 Parallel: true
 Depends on: 0035,0038
-Tags: uml,w1,p1
+Tags: uml,w1,p0
 
 ## Goal
 
@@ -49,6 +49,7 @@ Expose scan_watch gated by authenticated write capability. One bound ID, active 
 
 ## Acceptance criteria
 
+- The provider needed for 0041 includes this capability. MC may keep the manual scan UI off until 0125.
 - Read-only denial and paused watch cause no fetch
 - Simultaneous requests yield at most one scan
 - Timeout reconciles by status
@@ -83,7 +84,7 @@ Expose scan_watch gated by authenticated write capability. One bound ID, active 
 
 ## Notes
 
-- Milestone: W1. Unified Media Library · release-watcher · P1 · complexity medium · lane D, Go watcher and SDK.
+- Milestone: W1. Unified Media Library · release-watcher · P0 · complexity medium · lane D, Go watcher and SDK.
 - Context: ADR-0018 and ADR-0026/27. Cross-repository prerequisites before claim: none, use the local boundary or fixtures. Check campaign manifest even when APK lists no foreign dependency.
 - Concurrency: serialize edits to internal/mcp/tools.go and any overlapping allowed path. Recheck prerequisites on the integrated SHA. No other repository or adjacent refactor.
 - Stop for an unapproved scope change, real access or an incompatible published contract.

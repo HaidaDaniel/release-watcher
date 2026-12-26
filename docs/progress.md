@@ -108,3 +108,5 @@ handoff. Project enrollment and permission to run a task remain separate.
 Registered W1 provider tasks 0035–0040 on the isolated planning branch. No execution, deployment or change to 0034. See [integration notes](media-core-w0.md).
 
 0041 reserves the watcher-side operator rehearsal. It remains todo and requires separate deployment authority.
+
+W0 priority review. 0039 is a prerequisite for the 0041 server candidate. The consumer UI for manual scan can follow later.
