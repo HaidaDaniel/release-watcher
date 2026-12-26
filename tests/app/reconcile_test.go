@@ -193,3 +193,34 @@ func TestMetadataWhileEstablishingCatalog(t *testing.T) {
 		}
 	}
 }
+
+func TestVisibleAdditionSurvivesMixedFallback(t *testing.T) {
+	n := newNaroFixture(t, chapterTitles(211))
+	env := newTestEnv(t, n)
+	a := addNaro(t, env, nil)
+	n.setChapters(chapterTitles(213))
+	for _, step := range []struct {
+		visible   int
+		countOnly bool
+		events    int
+		active    int64
+	}{
+		{212, false, 1, 212}, {0, true, 0, 212}, {0, false, 0, 213}, {0, false, 0, 213},
+	} {
+		n.showFirst(step.visible)
+		n.setFailCatalog(step.countOnly)
+		r := scanID(t, env, a.WatchID)
+		active, err := env.store.Queries().CountActiveReleases(t.Context(), a.PublicationID)
+		if r.Failed != 0 || r.EventsCreated != step.events || err != nil || active != step.active {
+			t.Fatalf("step %+v scan %+v active=%d err=%v", step, r, active, err)
+		}
+	}
+	events, e := env.svc.Events(t.Context(), app.EventQuery{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	docs := decodeEvents(t, events)
+	if len(docs) != 1 || docs[0].EventType != "release.added" || !slices.Equal(docs[0].ReleaseIDs, []string{"N2166FE/212"}) {
+		t.Fatalf("mixed events %+v", docs)
+	}
+}

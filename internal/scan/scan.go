@@ -142,9 +142,9 @@ func compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, sn
 		}
 		return change, nil
 	}
-	// A truncated Narō page cannot replace the last trusted identities.
-	// API metadata and count-only deltas retain their v1 semantics.
-	if !snapshot.Complete && (len(snapshot.Releases) == 0 || snapshot.SourceKind == domain.SourceNaro) {
+	// After the first complete catalogue, visible identities are evidence
+	// even on a short page. Absence still requires a complete snapshot.
+	if len(snapshot.Releases) == 0 && !snapshot.Complete {
 		return change, nil
 	}
 

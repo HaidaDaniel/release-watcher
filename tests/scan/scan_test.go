@@ -244,13 +244,13 @@ func TestCountOnlyReconcileMarksAbsentReleasesRemovedSilently(t *testing.T) {
 	}
 }
 
-func TestPartialAfterFullDefersIdentityChangesButKeepsMetadata(t *testing.T) {
+func TestPartialAfterFullKeepsPositiveEvidenceAndMetadata(t *testing.T) {
 	pub, watch, work := baseInputs()
 	previous := &domain.Observation{Generation: 1, LastGoodGeneration: int64Ptr(1), Complete: true}
 	snap := snapshot(domain.ModeCatalog, false, srcRelease("1", "changed"), srcRelease("3", "new"))
 	snap.Metadata.Status = domain.StatusCompleted
 	diff, err := scan.CompareObserved(pub, watch, work, snap, []domain.Release{release("1", "h1"), release("2", "h2")}, previous, time.Now())
-	if err != nil || !diff.StatusChanged || diff.Complete || len(diff.Added)+len(diff.Updated)+len(diff.Removed) != 0 {
+	if err != nil || !diff.StatusChanged || diff.Complete || len(diff.Added) != 1 || diff.Added[0].ExternalID != "3" || len(diff.Updated) != 1 || len(diff.Removed) != 0 {
 		t.Fatalf("partial %+v %v", diff, err)
 	}
 }
