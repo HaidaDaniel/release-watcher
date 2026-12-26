@@ -1,6 +1,6 @@
 # Task 0036 - Persist source observation generation and completeness
 
-State: review
+State: done
 Owner: codex-uml-w1-rw36
 Mode: mvp
 Lane: migration
