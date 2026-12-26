@@ -25,6 +25,7 @@ Record monotone per publication generation, observed count, mode, completeness, 
 
 ## Files allowed to edit
 
+- tests/cli/cli_test.go
 - migrations/0004_*.sql
 - internal/store/source.go
 - internal/store/publication.go
@@ -56,6 +57,7 @@ Record monotone per publication generation, observed count, mode, completeness, 
 
 ## Acceptance criteria
 
+- Check previous schema three backups and update CLI schema reporting tests for the new ledger without weakening pin assertions.
 - Partial 1 of 211 then full 211 across reopen changes generation and clears warning
 - Concurrent read sees one snapshot
 - Failed scan never upgrades trust
@@ -83,7 +85,7 @@ Record monotone per publication generation, observed count, mode, completeness, 
 
 ## Verification
 
-- `{"id":"local-1","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test -count=1 ./tests/app ./tests/store","evidenceRef":"docs/progress.md"}`
+- `{"id":"local-1","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test -count=1 ./tests/app ./tests/store ./tests/cli","evidenceRef":"docs/progress.md"}`
 - `{"id":"observed","type":"manual","required":true,"environment":"local","profile":"report","instruction":"Use isolated fixtures. Record monotone per publication generation, observed count, mode, completeness, warning and last good generation atomically with releases. Legacy state unknown until proven. Expose additive status. Verify partial 1 of 211 then full 211 across reopen changes generation and clears warning, concurrent read sees one snapshot, failed scan never upgrades trust. Record versions, observed outcomes and limitations.","evidenceRef":"docs/progress.md"}`
 
 ## Documentation updates
