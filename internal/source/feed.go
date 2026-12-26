@@ -17,14 +17,21 @@ import (
 
 // FeedAdapter parses RSS 2.0, RSS 1.0 (RDF) and Atom feeds.
 type FeedAdapter struct {
-	Client *httpx.Client
+	client *httpx.Client
 }
 
 func NewFeed(client *httpx.Client) *FeedAdapter {
-	return &FeedAdapter{Client: client}
+	return &FeedAdapter{client: client.WithHostPolicy(allowFeedHost)}
 }
 
 func (a *FeedAdapter) Name() string { return "rss" }
+
+// A malformed novel URL, a stored feed or a redirect must never turn
+// feed access into permission to read Narō.
+func allowFeedHost(host string) bool {
+	host = strings.TrimRight(strings.ToLower(host), ".")
+	return host != "syosetu.com" && !strings.HasSuffix(host, ".syosetu.com")
+}
 
 type feedRoot struct {
 	XMLName xml.Name
@@ -70,7 +77,7 @@ func (a *FeedAdapter) Fetch(ctx context.Context, rawURL string) (*Snapshot, erro
 	}
 	u.Fragment = ""
 	canonical := u.String()
-	resp, err := a.Client.Get(ctx, canonical)
+	resp, err := a.client.Get(ctx, canonical)
 	if err != nil {
 		return nil, mapHTTPError(err)
 	}

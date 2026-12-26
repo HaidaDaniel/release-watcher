@@ -1,7 +1,7 @@
 # Task 0035 - Guard source access before any catalog request
 
-State: todo
-Owner: none
+State: review
+Owner: codex-uml-w1-rw35
 Mode: mvp
 Lane: bugfix
 Type: bugfix

@@ -269,6 +269,8 @@ func (r *runner) openServiceConfig(ctx context.Context) (*app.Service, config.Co
 		AllowPrivateHosts: cfg.AllowPrivateHosts,
 	})
 	naro := source.NewNaro(client)
+	naro.APIApproved = cfg.NaroAPIApproved
+	naro.CatalogApproved = cfg.NaroCatalogApproved
 	if cfg.NaroAPIBase != "" {
 		naro.APIBase = cfg.NaroAPIBase
 	}

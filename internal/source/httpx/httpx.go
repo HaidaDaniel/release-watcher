@@ -24,6 +24,7 @@ const (
 	CodeRateLimited   = "rate_limited"
 	CodeNotFound      = "source_not_found"
 	CodeForbidden     = "source_forbidden"
+	CodePolicyDenied  = "source_policy_denied"
 	CodeFetchFailed   = "fetch_failed"
 )
 
@@ -66,10 +67,11 @@ type Response struct {
 
 // Client is safe for concurrent use.
 type Client struct {
-	cfg      Config
-	http     *http.Client
-	limiter  *hostLimiter
-	resolver *net.Resolver
+	cfg       Config
+	http      *http.Client
+	limiter   *hostLimiter
+	resolver  *net.Resolver
+	allowHost func(string) bool
 }
 
 func New(cfg Config) *Client {
@@ -103,6 +105,9 @@ func New(cfg Config) *Client {
 		Transport: transport,
 		Timeout:   cfg.Timeout,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if err := c.checkHost(req.URL.Hostname()); err != nil {
+				return err
+			}
 			if len(via) >= cfg.MaxRedirects {
 				return &Error{Code: CodeFetchFailed, Message: fmt.Sprintf("too many redirects (limit %d)", cfg.MaxRedirects)}
 			}
@@ -143,10 +148,45 @@ func validateURL(u *url.URL) error {
 	return nil
 }
 
+// WithHostPolicy isolates the connection pool so an unrestricted request
+// cannot supply a pooled connection to a restricted one. Pacing stays shared.
+func (c *Client) WithHostPolicy(allow func(string) bool) *Client {
+	restricted := New(c.cfg)
+	restricted.limiter = c.limiter
+	restricted.resolver = c.resolver
+	restricted.allowHost = func(host string) bool {
+		return (c.allowHost == nil || c.allowHost(host)) && allow(host)
+	}
+	return restricted
+}
+
+func (c *Client) checkHost(host string) error {
+	if c.allowHost != nil && !c.allowHost(host) {
+		return &Error{Code: CodePolicyDenied, Message: "source access is not approved for this host"}
+	}
+	return nil
+}
+
 // Get performs a GET with pacing, retry and a bounded body.
 func (c *Client) Get(ctx context.Context, raw string) (*Response, error) {
+	return c.get(ctx, raw, c.http)
+}
+
+// GetExact never extends a grant to a redirect, even on the same host.
+func (c *Client) GetExact(ctx context.Context, raw string) (*Response, error) {
+	client := *c.http
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return &Error{Code: CodePolicyDenied, Message: "source redirect is not approved"}
+	}
+	return c.get(ctx, raw, &client)
+}
+
+func (c *Client) get(ctx context.Context, raw string, client *http.Client) (*Response, error) {
 	u, err := ValidateURL(raw)
 	if err != nil {
+		return nil, err
+	}
+	if err := c.checkHost(u.Hostname()); err != nil {
 		return nil, err
 	}
 	var lastErr error
@@ -162,7 +202,7 @@ func (c *Client) Get(ctx context.Context, raw string) (*Response, error) {
 		req.Header.Set("User-Agent", c.cfg.UserAgent)
 		req.Header.Set("Accept", "application/json, application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5")
 
-		resp, err := c.http.Do(req)
+		resp, err := client.Do(req)
 		if err != nil {
 			mapped := classifyError(err)
 			if mapped.Temporary && attempt < attempts-1 {
@@ -225,6 +265,11 @@ func (c *Client) dialContext(ctx context.Context, network, address string) (net.
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
 		return nil, &Error{Code: CodeFetchFailed, Message: "invalid network address", Cause: err}
+	}
+	// net/http may have normalized a Unicode hostname to ASCII (IDNA).
+	// Check the actual destination before even looking up its addresses.
+	if err := c.checkHost(host); err != nil {
+		return nil, err
 	}
 	ips, err := c.resolver.LookupIPAddr(ctx, host)
 	if err != nil {

@@ -22,6 +22,7 @@ const (
 	CodeRateLimited       = "rate_limited"
 	CodeNotFound          = "source_not_found"
 	CodeForbidden         = "source_forbidden"
+	CodePolicyDenied      = httpx.CodePolicyDenied
 	CodeFetchFailed       = "fetch_failed"
 )
 

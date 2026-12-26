@@ -30,9 +30,11 @@ func TestConfigHTTPDefaultsAndOverrides(t *testing.T) {
 
 func TestConfigRejectsInvalidHTTPValues(t *testing.T) {
 	cases := map[string]string{
-		"RELEASE_WATCHER_RATE_INTERVAL":  "not-a-duration",
-		"RELEASE_WATCHER_MAX_RETRIES":    "99",
-		"RELEASE_WATCHER_MAX_BODY_BYTES": "10",
+		"RELEASE_WATCHER_NARO_API_APPROVED":     "maybe",
+		"RELEASE_WATCHER_NARO_CATALOG_APPROVED": "maybe",
+		"RELEASE_WATCHER_RATE_INTERVAL":         "not-a-duration",
+		"RELEASE_WATCHER_MAX_RETRIES":           "99",
+		"RELEASE_WATCHER_MAX_BODY_BYTES":        "10",
 	}
 	for key, value := range cases {
 		env := map[string]string{"RELEASE_WATCHER_STATE_DIR": t.TempDir(), key: value}

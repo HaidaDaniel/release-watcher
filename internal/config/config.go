@@ -31,19 +31,22 @@ type Config struct {
 	TelegramToken     string
 	TelegramChatID    string
 	TelegramAPIBase   string
-	NaroAPIBase       string
 	MCPToken          string
 	MCPListen         string
 	MCPWriteEnabled   bool
 	MCPAllowedHosts   []string
 	MCPAllowedOrigins []string
-	NaroCatalogBase   string
 	AllowPrivateHosts bool
 	MaxDeliveryTries  int
 	MaxRedirects      int
 	RateInterval      time.Duration
 	MaxRetries        int
 	MaxBodyBytes      int64
+
+	NaroAPIBase         string
+	NaroCatalogBase     string
+	NaroAPIApproved     *bool
+	NaroCatalogApproved *bool
 }
 
 // Load resolves configuration from environment variables using getenv.
@@ -178,6 +181,14 @@ func Load(getenv func(string) string) (Config, error) {
 	if naroCatalogBase != "" && !strings.HasPrefix(naroCatalogBase, "http://") && !strings.HasPrefix(naroCatalogBase, "https://") {
 		return Config{}, fmt.Errorf("RELEASE_WATCHER_NARO_CATALOG_BASE must be an http(s) URL")
 	}
+	naroAPIApproved, err := optionalBoolEnv(getenv, "RELEASE_WATCHER_NARO_API_APPROVED")
+	if err != nil {
+		return Config{}, err
+	}
+	naroCatalogApproved, err := optionalBoolEnv(getenv, "RELEASE_WATCHER_NARO_CATALOG_APPROVED")
+	if err != nil {
+		return Config{}, err
+	}
 
 	telegramAPIBase := strings.TrimSpace(getenv("RELEASE_WATCHER_TELEGRAM_API_BASE"))
 	if telegramAPIBase == "" {
@@ -206,19 +217,22 @@ func Load(getenv func(string) string) (Config, error) {
 		TelegramToken:     strings.TrimSpace(getenv("RELEASE_WATCHER_TELEGRAM_BOT_TOKEN")),
 		TelegramChatID:    strings.TrimSpace(getenv("RELEASE_WATCHER_TELEGRAM_CHAT_ID")),
 		TelegramAPIBase:   strings.TrimRight(telegramAPIBase, "/"),
-		NaroAPIBase:       naroAPIBase,
 		MCPToken:          mcpToken,
 		MCPListen:         mcpListen,
 		MCPWriteEnabled:   mcpWriteEnabled,
 		MCPAllowedHosts:   mcpAllowedHosts,
 		MCPAllowedOrigins: mcpAllowedOrigins,
-		NaroCatalogBase:   naroCatalogBase,
 		AllowPrivateHosts: allowPrivate,
 		MaxDeliveryTries:  maxTries,
 		MaxRedirects:      maxRedirects,
 		RateInterval:      rateInterval,
 		MaxRetries:        maxRetries,
 		MaxBodyBytes:      maxBodyBytes,
+
+		NaroAPIBase:         naroAPIBase,
+		NaroCatalogBase:     naroCatalogBase,
+		NaroAPIApproved:     naroAPIApproved,
+		NaroCatalogApproved: naroCatalogApproved,
 	}, nil
 }
 
@@ -265,16 +279,23 @@ func splitCSV(raw string) []string {
 }
 
 func boolEnv(getenv func(string) string, key string, def bool) (bool, error) {
-	raw := strings.ToLower(strings.TrimSpace(getenv(key)))
-	if raw == "" {
-		return def, nil
+	value, err := optionalBoolEnv(getenv, key)
+	if value == nil {
+		return def, err
 	}
-	switch raw {
+	return *value, nil
+}
+
+// Distinguish an explicit refusal from an unset option on local fixtures.
+func optionalBoolEnv(getenv func(string) string, key string) (*bool, error) {
+	switch strings.ToLower(strings.TrimSpace(getenv(key))) {
+	case "":
+		return nil, nil
 	case "true", "1", "yes":
-		return true, nil
+		return new(true), nil
 	case "false", "0", "no":
-		return false, nil
+		return new(false), nil
 	default:
-		return false, fmt.Errorf("%s must be true or false", key)
+		return nil, fmt.Errorf("%s must be true or false", key)
 	}
 }

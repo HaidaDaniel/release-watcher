@@ -253,3 +253,24 @@ func TestCancellationDuringRetryWaitIsTyped(t *testing.T) {
 		t.Fatalf("err = %#v", err)
 	}
 }
+
+func TestHostPolicyChecksNormalizedDialTarget(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.Write([]byte("ok"))
+	}))
+	defer server.Close()
+	client := New(testConfig())
+	// Populate the shared client's idle pool before creating the restricted one.
+	if _, err := client.Get(t.Context(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	restricted := client.WithHostPolicy(func(host string) bool { return host != "127.0.0.1" })
+	// net/http converts the ideographic full stops before dialing.
+	raw := strings.ReplaceAll(server.URL, ".", "。")
+	_, err := restricted.Get(t.Context(), raw)
+	if e, ok := err.(*Error); !ok || e.Code != CodePolicyDenied || requests.Load() != 1 {
+		t.Fatalf("normalized host escaped policy: err=%v requests=%d", err, requests.Load())
+	}
+}
