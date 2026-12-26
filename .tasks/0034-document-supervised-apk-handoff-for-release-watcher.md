@@ -1,7 +1,7 @@
 # Task 0034 - Document supervised APK handoff for release-watcher
 
-State: todo
-Owner: none
+State: done
+Owner: opencode-supervised
 Mode: mvp
 Lane: implementation
 Scope: docs
