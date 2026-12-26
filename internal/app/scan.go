@@ -145,17 +145,18 @@ func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string,
 			return listErr
 		}
 		now := s.now()
-		change, compareErr := scan.Compare(fresh.publication, fresh.watch, fresh.work, snapshot, releases, now)
+		previous, readErr := q.GetObservation(ctx, fresh.publication.ID)
+		if readErr != nil {
+			return readErr
+		}
+		change, compareErr := scan.CompareObserved(fresh.publication, fresh.watch, fresh.work, snapshot, releases, previous, now)
 		if compareErr != nil {
 			return compareErr
 		}
 		if err := recordObservation(ctx, q, fresh.publication, snapshot, now); err != nil {
 			return err
 		}
-		if change.Baseline {
-			return s.applyBaseline(ctx, q, fresh, snapshot, change, now, start)
-		}
-		if change.Reconcile {
+		if change.Baseline || change.Reconcile {
 			if err := s.applyBaseline(ctx, q, fresh, snapshot, change, now, start); err != nil {
 				return err
 			}

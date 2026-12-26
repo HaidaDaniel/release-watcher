@@ -39,6 +39,56 @@ type Change struct {
 	Complete bool
 }
 
+// CompareObserved distinguishes a persisted watch from proof of a full
+// initial catalogue. Sliding feed windows never require that proof.
+func CompareObserved(pub *domain.Publication, watch *domain.Watch, work *domain.Work, snapshot *source.Snapshot, existing []domain.Release, previous *domain.Observation, now time.Time) (Change, error) {
+	if snapshot != nil && snapshot.SourceKind == domain.SourceNaro && (previous == nil || previous.LastGoodGeneration == nil) {
+		if pub == nil || watch == nil || work == nil || !snapshot.Mode.Valid() {
+			return Change{}, fmt.Errorf("scan: invalid reconciliation input")
+		}
+		return reconcile(pub.ID, snapshot, existing, now), nil
+	}
+	return Compare(pub, watch, work, snapshot, existing, now)
+}
+
+// Reuse identities while building a silent baseline. Only a complete
+// catalogue can establish that a stored release has disappeared.
+func reconcile(publicationID string, snapshot *source.Snapshot, existing []domain.Release, now time.Time) Change {
+	change := Change{Reconcile: true, Mode: snapshot.Mode, Complete: snapshot.Complete}
+	byID := map[string]domain.Release{}
+	for _, r := range existing {
+		byID[r.ExternalID] = r
+	}
+	seen := map[string]bool{}
+	for _, r := range snapshot.Releases {
+		if seen[r.ExternalID] {
+			continue
+		}
+		seen[r.ExternalID] = true
+		current := toDomainRelease(r, publicationID, now, true)
+		if previous, ok := byID[r.ExternalID]; ok {
+			current.ID = previous.ID
+			current.FirstSeenAt = previous.FirstSeenAt
+			current.IsBaseline = previous.IsBaseline
+		}
+		change.Added = append(change.Added, current)
+	}
+	if !snapshot.Complete {
+		return change
+	}
+	for _, previous := range existing {
+		if previous.RemovedAt != nil || seen[previous.ExternalID] {
+			continue
+		}
+		removed := previous
+		removed.RemovedAt = &now
+		removed.LastSeenAt = now
+		change.Removed = append(change.Removed, removed)
+	}
+
+	return change
+}
+
 // Compare implements the baseline, catalog, count-only and reconciliation rules.
 func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, snapshot *source.Snapshot, existing []domain.Release, now time.Time) (Change, error) {
 	if pub == nil || watch == nil || work == nil || snapshot == nil {
@@ -67,36 +117,7 @@ func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, sn
 			change.Mode = domain.ModeCountOnly
 			return change, nil
 		}
-		change.Reconcile = true
-		change.Mode = domain.ModeCatalog
-		byID := map[string]domain.Release{}
-		for _, r := range existing {
-			byID[r.ExternalID] = r
-		}
-		seen := map[string]bool{}
-		for _, r := range snapshot.Releases {
-			if seen[r.ExternalID] {
-				continue
-			}
-			seen[r.ExternalID] = true
-			current := toDomainRelease(r, pub.ID, now, true)
-			if previous, ok := byID[r.ExternalID]; ok {
-				current.ID = previous.ID
-				current.FirstSeenAt = previous.FirstSeenAt
-				current.IsBaseline = previous.IsBaseline
-			}
-			change.Added = append(change.Added, current)
-		}
-		for _, previous := range existing {
-			if previous.RemovedAt != nil || seen[previous.ExternalID] {
-				continue
-			}
-			removed := previous
-			removed.RemovedAt = &now
-			removed.LastSeenAt = now
-			change.Removed = append(change.Removed, removed)
-		}
-		return change, nil
+		return reconcile(pub.ID, snapshot, existing, now), nil
 	}
 
 	if snapshot.Metadata.OriginalTitle != "" && snapshot.Metadata.OriginalTitle != work.OriginalTitle {
@@ -126,7 +147,9 @@ func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, sn
 		}
 		return change, nil
 	}
-	if len(snapshot.Releases) == 0 && !snapshot.Complete {
+	// A truncated Narō page cannot replace the last trusted identities.
+	// API metadata and count-only deltas retain their v1 semantics.
+	if !snapshot.Complete && (len(snapshot.Releases) == 0 || snapshot.SourceKind == domain.SourceNaro) {
 		return change, nil
 	}
 
