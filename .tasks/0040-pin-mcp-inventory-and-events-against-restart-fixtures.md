@@ -1,6 +1,6 @@
 # Task 0040 - Pin MCP inventory and events against restart fixtures
 
-State: review
+State: done
 Owner: codex-uml-w1-rw40
 Mode: mvp
 Lane: testing
