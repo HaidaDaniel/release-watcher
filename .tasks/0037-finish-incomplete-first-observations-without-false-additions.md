@@ -1,6 +1,6 @@
 # Task 0037 - Finish incomplete first observations without false additions
 
-State: review
+State: done
 Owner: codex-uml-w1-rw37
 Mode: mvp
 Lane: bugfix
