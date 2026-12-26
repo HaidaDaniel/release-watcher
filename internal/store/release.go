@@ -167,3 +167,45 @@ func (q *Queries) TouchReleases(ctx context.Context, ids []string, now time.Time
 	}
 	return nil
 }
+
+// InventoryPage includes tombstones. Seek by numeric chapter and immutable
+// row ID, so equal numbers and unnumbered feed entries have a total order.
+// Return at most limit+1 rows, the number preceding this page and total rows.
+func (q *Queries) InventoryPage(ctx context.Context, pub, afterID string, limit int) ([]domain.Release, int64, int64, error) {
+	if limit < 1 || limit > 100 {
+		return nil, 0, 0, fmt.Errorf("store: invalid inventory page size")
+	}
+	const number = "MAX(0, COALESCE(CAST(number AS INTEGER), 0))"
+	var anchor, preceding, total int64
+	if afterID != "" {
+		err := q.q.QueryRowContext(ctx, `SELECT `+number+` FROM release WHERE publication_id=? AND id=?`, pub, afterID).Scan(&anchor)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, 0, 0, ErrNotFound
+		}
+		if err != nil {
+			return nil, 0, 0, err
+		}
+	}
+	const key = "(" + number + ", id)"
+	err := q.q.QueryRowContext(ctx, `SELECT COUNT(*), COUNT(*) FILTER (WHERE `+key+` <= (?, ?))
+ FROM release WHERE publication_id = ?`, anchor, afterID, pub).Scan(&total, &preceding)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	rows, err := q.q.QueryContext(ctx, `SELECT `+releaseColumns+` FROM release
+ WHERE publication_id = ? AND `+key+` > (?, ?) ORDER BY `+number+`, id LIMIT ?`,
+		pub, anchor, afterID, limit+1)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	defer rows.Close()
+	var releases []domain.Release
+	for rows.Next() {
+		r, err := scanRelease(rows)
+		if err != nil {
+			return nil, 0, 0, err
+		}
+		releases = append(releases, *r)
+	}
+	return releases, preceding, total, rows.Err()
+}

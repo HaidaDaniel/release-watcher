@@ -71,6 +71,12 @@ func (s *Server) registerTools() {
 		Description: "List stored release events with cursor pagination. Returns at most 100 events per call.",
 		Annotations: &sdkmcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: boolPtr(false)},
 	}, s.listEvents)
+	sdkmcp.AddTool(s.sdk, &sdkmcp.Tool{
+		Name:        "list_release_inventory",
+		Title:       "List release inventory",
+		Description: "Read inventory v1 including removed entries. Follow next_cursor with the same watch and generation. Only a complete inventory read through the final page proves absence.",
+		Annotations: &sdkmcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: boolPtr(false)},
+	}, s.listReleaseInventory)
 	if !s.cfg.WriteEnabled {
 		return
 	}
@@ -255,4 +261,12 @@ func toolErrorCode(code, message string) *sdkmcp.CallToolResult {
 			"error": map[string]any{"code": code, "message": message},
 		},
 	}
+}
+
+func (s *Server) listReleaseInventory(ctx context.Context, _ *sdkmcp.CallToolRequest, in app.InventoryQuery) (*sdkmcp.CallToolResult, any, error) {
+	page, e := s.svc.ListReleaseInventory(ctx, in)
+	if e != nil {
+		return toolError(e), nil, nil
+	}
+	return toolResult(page)
 }

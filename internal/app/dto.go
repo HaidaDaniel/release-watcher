@@ -171,3 +171,28 @@ type PurgeResult struct {
 type GlobalIntervalResult struct {
 	GlobalIntervalSeconds int64 `json:"global_interval_seconds"`
 }
+
+type InventoryItem struct {
+	ExternalID string     `json:"external_id"`
+	Number     *int64     `json:"number"`
+	Kind       string     `json:"kind"`
+	Title      *string    `json:"title"`
+	Order      int64      `json:"order"`
+	Removed    bool       `json:"removed"`
+	UpdatedAt  *time.Time `json:"updated_at"`
+}
+
+type InventoryResult struct {
+	SchemaVersion         string          `json:"schema_version"`
+	WatchID               string          `json:"watch_id"`
+	PublicationID         string          `json:"publication_id"`
+	SourceID              string          `json:"source_id"`
+	ExternalWorkReference string          `json:"external_work_reference"`
+	CanonicalSource       string          `json:"canonical_source"`
+	Generation            string          `json:"generation"`
+	Complete              bool            `json:"complete"`
+	TotalCount            int64           `json:"total_count"`
+	ObservedAt            *time.Time      `json:"observed_at"`
+	NextCursor            string          `json:"next_cursor"`
+	Items                 []InventoryItem `json:"items"`
+}

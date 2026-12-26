@@ -1,7 +1,7 @@
 # Task 0038 - Expose bounded release inventory through existing MCP
 
-State: todo
-Owner: none
+State: review
+Owner: codex-uml-w1-rw38
 Mode: mvp
 Lane: implementation
 Type: feature
