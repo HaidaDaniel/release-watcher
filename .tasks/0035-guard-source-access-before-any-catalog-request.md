@@ -25,6 +25,8 @@ Separate API metadata approval from catalogue permission. Fail closed for unappr
 
 ## Files allowed to edit
 
+- tests/cli/*.go
+- internal/cli/cli.go
 - internal/source/naro.go
 - internal/source/source.go
 - internal/source/feed.go
@@ -44,12 +46,13 @@ Separate API metadata approval from catalogue permission. Fail closed for unappr
 
 ## Steps
 
-1. Read internal/source/naro.go at NaroAdapter.Fetch. The adapter reads HTML on add even if only metadata was expected. Users need a compliant refusal before any request.
+1. Read internal/source/naro.go at (*NaroAdapter).Fetch. The adapter reads HTML on add even if only metadata was expected. Users need a compliant refusal before any request.
 2. Separate API metadata approval from catalogue permission. Fail closed for unapproved live access on add and scan including redirects. Retain local injected test endpoints and permitted RSS.
 3. Pin a failing case before the change. Assert both the public response and resulting state after retry in an isolated integration test. No UI edits for this boundary.
 
 ## Acceptance criteria
 
+- Prove CLI config reaches the adapter and a denied watch makes zero requests through both add and scan.
 - Policy denied makes zero outbound calls
 - Approved fixture remains usable
 - Revocation before a scheduled scan preserves the old inventory without removal
@@ -78,7 +81,7 @@ Separate API metadata approval from catalogue permission. Fail closed for unappr
 
 ## Verification
 
-- `{"id":"local-1","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test -count=1 ./tests/source ./internal/source/httpx","evidenceRef":"docs/progress.md"}`
+- `{"id":"local-1","type":"automated","required":true,"environment":"local","profile":"deterministic","command":"go test -count=1 ./tests/source ./internal/source/httpx ./tests/cli","evidenceRef":"docs/progress.md"}`
 
 ## Documentation updates
 
