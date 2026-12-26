@@ -1,0 +1,16 @@
+{
+  "request": {
+    "after": "evt_missing",
+    "limit": 100,
+    "watch_id": "watch_fixture"
+  },
+  "result": {
+    "isError": true,
+    "structuredContent": {
+      "error": {
+        "code": "not_found",
+        "message": "requested record was not found"
+      }
+    }
+  }
+}

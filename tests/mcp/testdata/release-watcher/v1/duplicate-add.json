@@ -1,0 +1,46 @@
+{
+  "request": {
+    "url": "https://ncode.syosetu.com/n1234a/"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "baseline_releases": 211,
+      "created": false,
+      "enabled": true,
+      "external_work_reference": "ncode:N1234A",
+      "fields_available": [
+        "original_url",
+        "title",
+        "status",
+        "release_count",
+        "release_catalog",
+        "release_titles"
+      ],
+      "interval_seconds": 3600,
+      "last_checked_at": "2026-12-01T09:01:00Z",
+      "last_error_category": null,
+      "last_published_at": null,
+      "last_success_at": "2026-12-01T09:01:00Z",
+      "mode": "catalog",
+      "next_check_at": "2026-12-01T10:01:00Z",
+      "original_title": "Example",
+      "original_url": "https://ncode.syosetu.com/n1234a/",
+      "owner": null,
+      "publication_id": "pub_fixture",
+      "publication_type": "wn",
+      "reason": "already_exists",
+      "release_count": 211,
+      "removed_at": null,
+      "source_type": "naro",
+      "status": "ongoing",
+      "status_known": true,
+      "status_source": "naro:end",
+      "title_en": null,
+      "title_ru": null,
+      "warnings": [],
+      "watch_id": "watch_fixture",
+      "work_id": "work_fixture"
+    }
+  }
+}

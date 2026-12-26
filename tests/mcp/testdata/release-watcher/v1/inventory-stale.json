@@ -1,0 +1,17 @@
+{
+  "request": {
+    "watch_id": "watch_fixture",
+    "limit": 100,
+    "generation": "g2",
+    "after": "inventory-key-1"
+  },
+  "result": {
+    "isError": true,
+    "structuredContent": {
+      "error": {
+        "code": "stale_generation",
+        "message": "inventory generation changed, restart from the first page"
+      }
+    }
+  }
+}

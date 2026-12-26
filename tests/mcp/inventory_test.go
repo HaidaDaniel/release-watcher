@@ -26,6 +26,7 @@ type catalogFixture struct {
 	server                   *httptest.Server
 	mu                       sync.Mutex
 	total, visible, requests int
+	revised                  bool
 }
 
 func newCatalog(t *testing.T, total, visible int) *catalogFixture {
@@ -41,7 +42,11 @@ func newCatalog(t *testing.T, total, visible int) *catalogFixture {
 		case "/n1234a/":
 			page, _ := strconv.Atoi(r.URL.Query().Get("p"))
 			for i := (page-1)*100 + 1; i <= min(f.visible, page*100); i++ {
-				fmt.Fprintf(w, `<a class="p-eplist__subtitle" href="/n1234a/%d/">Chapter %d</a>`, i, i)
+				title := fmt.Sprintf("Chapter %d", i)
+				if f.revised && i == 212 {
+					title += " (revised)"
+				}
+				fmt.Fprintf(w, `<a class="p-eplist__subtitle" href="/n1234a/%d/">%s</a>`, i, title)
 			}
 		default:
 			http.NotFound(w, r)

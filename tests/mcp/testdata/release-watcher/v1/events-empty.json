@@ -1,0 +1,13 @@
+{
+  "request": {
+    "limit": 100,
+    "watch_id": "watch_fixture"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "events": [],
+      "next_cursor": ""
+    }
+  }
+}

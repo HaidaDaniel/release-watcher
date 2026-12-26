@@ -1,0 +1,926 @@
+{
+  "request": {
+    "watch_id": "watch_fixture",
+    "limit": 100,
+    "generation": "g2",
+    "after": "inventory-key-1"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "canonical_source": "narou/n1234a",
+      "complete": true,
+      "external_work_reference": "ncode:N1234A",
+      "generation": "g2",
+      "items": [
+        {
+          "external_id": "N1234A/101",
+          "kind": "chapter",
+          "number": 101,
+          "order": 101,
+          "removed": false,
+          "title": "Chapter 101",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/102",
+          "kind": "chapter",
+          "number": 102,
+          "order": 102,
+          "removed": false,
+          "title": "Chapter 102",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/103",
+          "kind": "chapter",
+          "number": 103,
+          "order": 103,
+          "removed": false,
+          "title": "Chapter 103",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/104",
+          "kind": "chapter",
+          "number": 104,
+          "order": 104,
+          "removed": false,
+          "title": "Chapter 104",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/105",
+          "kind": "chapter",
+          "number": 105,
+          "order": 105,
+          "removed": false,
+          "title": "Chapter 105",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/106",
+          "kind": "chapter",
+          "number": 106,
+          "order": 106,
+          "removed": false,
+          "title": "Chapter 106",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/107",
+          "kind": "chapter",
+          "number": 107,
+          "order": 107,
+          "removed": false,
+          "title": "Chapter 107",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/108",
+          "kind": "chapter",
+          "number": 108,
+          "order": 108,
+          "removed": false,
+          "title": "Chapter 108",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/109",
+          "kind": "chapter",
+          "number": 109,
+          "order": 109,
+          "removed": false,
+          "title": "Chapter 109",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/110",
+          "kind": "chapter",
+          "number": 110,
+          "order": 110,
+          "removed": false,
+          "title": "Chapter 110",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/111",
+          "kind": "chapter",
+          "number": 111,
+          "order": 111,
+          "removed": false,
+          "title": "Chapter 111",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/112",
+          "kind": "chapter",
+          "number": 112,
+          "order": 112,
+          "removed": false,
+          "title": "Chapter 112",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/113",
+          "kind": "chapter",
+          "number": 113,
+          "order": 113,
+          "removed": false,
+          "title": "Chapter 113",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/114",
+          "kind": "chapter",
+          "number": 114,
+          "order": 114,
+          "removed": false,
+          "title": "Chapter 114",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/115",
+          "kind": "chapter",
+          "number": 115,
+          "order": 115,
+          "removed": false,
+          "title": "Chapter 115",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/116",
+          "kind": "chapter",
+          "number": 116,
+          "order": 116,
+          "removed": false,
+          "title": "Chapter 116",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/117",
+          "kind": "chapter",
+          "number": 117,
+          "order": 117,
+          "removed": false,
+          "title": "Chapter 117",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/118",
+          "kind": "chapter",
+          "number": 118,
+          "order": 118,
+          "removed": false,
+          "title": "Chapter 118",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/119",
+          "kind": "chapter",
+          "number": 119,
+          "order": 119,
+          "removed": false,
+          "title": "Chapter 119",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/120",
+          "kind": "chapter",
+          "number": 120,
+          "order": 120,
+          "removed": false,
+          "title": "Chapter 120",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/121",
+          "kind": "chapter",
+          "number": 121,
+          "order": 121,
+          "removed": false,
+          "title": "Chapter 121",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/122",
+          "kind": "chapter",
+          "number": 122,
+          "order": 122,
+          "removed": false,
+          "title": "Chapter 122",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/123",
+          "kind": "chapter",
+          "number": 123,
+          "order": 123,
+          "removed": false,
+          "title": "Chapter 123",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/124",
+          "kind": "chapter",
+          "number": 124,
+          "order": 124,
+          "removed": false,
+          "title": "Chapter 124",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/125",
+          "kind": "chapter",
+          "number": 125,
+          "order": 125,
+          "removed": false,
+          "title": "Chapter 125",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/126",
+          "kind": "chapter",
+          "number": 126,
+          "order": 126,
+          "removed": false,
+          "title": "Chapter 126",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/127",
+          "kind": "chapter",
+          "number": 127,
+          "order": 127,
+          "removed": false,
+          "title": "Chapter 127",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/128",
+          "kind": "chapter",
+          "number": 128,
+          "order": 128,
+          "removed": false,
+          "title": "Chapter 128",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/129",
+          "kind": "chapter",
+          "number": 129,
+          "order": 129,
+          "removed": false,
+          "title": "Chapter 129",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/130",
+          "kind": "chapter",
+          "number": 130,
+          "order": 130,
+          "removed": false,
+          "title": "Chapter 130",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/131",
+          "kind": "chapter",
+          "number": 131,
+          "order": 131,
+          "removed": false,
+          "title": "Chapter 131",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/132",
+          "kind": "chapter",
+          "number": 132,
+          "order": 132,
+          "removed": false,
+          "title": "Chapter 132",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/133",
+          "kind": "chapter",
+          "number": 133,
+          "order": 133,
+          "removed": false,
+          "title": "Chapter 133",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/134",
+          "kind": "chapter",
+          "number": 134,
+          "order": 134,
+          "removed": false,
+          "title": "Chapter 134",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/135",
+          "kind": "chapter",
+          "number": 135,
+          "order": 135,
+          "removed": false,
+          "title": "Chapter 135",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/136",
+          "kind": "chapter",
+          "number": 136,
+          "order": 136,
+          "removed": false,
+          "title": "Chapter 136",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/137",
+          "kind": "chapter",
+          "number": 137,
+          "order": 137,
+          "removed": false,
+          "title": "Chapter 137",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/138",
+          "kind": "chapter",
+          "number": 138,
+          "order": 138,
+          "removed": false,
+          "title": "Chapter 138",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/139",
+          "kind": "chapter",
+          "number": 139,
+          "order": 139,
+          "removed": false,
+          "title": "Chapter 139",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/140",
+          "kind": "chapter",
+          "number": 140,
+          "order": 140,
+          "removed": false,
+          "title": "Chapter 140",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/141",
+          "kind": "chapter",
+          "number": 141,
+          "order": 141,
+          "removed": false,
+          "title": "Chapter 141",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/142",
+          "kind": "chapter",
+          "number": 142,
+          "order": 142,
+          "removed": false,
+          "title": "Chapter 142",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/143",
+          "kind": "chapter",
+          "number": 143,
+          "order": 143,
+          "removed": false,
+          "title": "Chapter 143",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/144",
+          "kind": "chapter",
+          "number": 144,
+          "order": 144,
+          "removed": false,
+          "title": "Chapter 144",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/145",
+          "kind": "chapter",
+          "number": 145,
+          "order": 145,
+          "removed": false,
+          "title": "Chapter 145",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/146",
+          "kind": "chapter",
+          "number": 146,
+          "order": 146,
+          "removed": false,
+          "title": "Chapter 146",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/147",
+          "kind": "chapter",
+          "number": 147,
+          "order": 147,
+          "removed": false,
+          "title": "Chapter 147",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/148",
+          "kind": "chapter",
+          "number": 148,
+          "order": 148,
+          "removed": false,
+          "title": "Chapter 148",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/149",
+          "kind": "chapter",
+          "number": 149,
+          "order": 149,
+          "removed": false,
+          "title": "Chapter 149",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/150",
+          "kind": "chapter",
+          "number": 150,
+          "order": 150,
+          "removed": false,
+          "title": "Chapter 150",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/151",
+          "kind": "chapter",
+          "number": 151,
+          "order": 151,
+          "removed": false,
+          "title": "Chapter 151",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/152",
+          "kind": "chapter",
+          "number": 152,
+          "order": 152,
+          "removed": false,
+          "title": "Chapter 152",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/153",
+          "kind": "chapter",
+          "number": 153,
+          "order": 153,
+          "removed": false,
+          "title": "Chapter 153",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/154",
+          "kind": "chapter",
+          "number": 154,
+          "order": 154,
+          "removed": false,
+          "title": "Chapter 154",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/155",
+          "kind": "chapter",
+          "number": 155,
+          "order": 155,
+          "removed": false,
+          "title": "Chapter 155",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/156",
+          "kind": "chapter",
+          "number": 156,
+          "order": 156,
+          "removed": false,
+          "title": "Chapter 156",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/157",
+          "kind": "chapter",
+          "number": 157,
+          "order": 157,
+          "removed": false,
+          "title": "Chapter 157",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/158",
+          "kind": "chapter",
+          "number": 158,
+          "order": 158,
+          "removed": false,
+          "title": "Chapter 158",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/159",
+          "kind": "chapter",
+          "number": 159,
+          "order": 159,
+          "removed": false,
+          "title": "Chapter 159",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/160",
+          "kind": "chapter",
+          "number": 160,
+          "order": 160,
+          "removed": false,
+          "title": "Chapter 160",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/161",
+          "kind": "chapter",
+          "number": 161,
+          "order": 161,
+          "removed": false,
+          "title": "Chapter 161",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/162",
+          "kind": "chapter",
+          "number": 162,
+          "order": 162,
+          "removed": false,
+          "title": "Chapter 162",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/163",
+          "kind": "chapter",
+          "number": 163,
+          "order": 163,
+          "removed": false,
+          "title": "Chapter 163",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/164",
+          "kind": "chapter",
+          "number": 164,
+          "order": 164,
+          "removed": false,
+          "title": "Chapter 164",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/165",
+          "kind": "chapter",
+          "number": 165,
+          "order": 165,
+          "removed": false,
+          "title": "Chapter 165",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/166",
+          "kind": "chapter",
+          "number": 166,
+          "order": 166,
+          "removed": false,
+          "title": "Chapter 166",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/167",
+          "kind": "chapter",
+          "number": 167,
+          "order": 167,
+          "removed": false,
+          "title": "Chapter 167",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/168",
+          "kind": "chapter",
+          "number": 168,
+          "order": 168,
+          "removed": false,
+          "title": "Chapter 168",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/169",
+          "kind": "chapter",
+          "number": 169,
+          "order": 169,
+          "removed": false,
+          "title": "Chapter 169",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/170",
+          "kind": "chapter",
+          "number": 170,
+          "order": 170,
+          "removed": false,
+          "title": "Chapter 170",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/171",
+          "kind": "chapter",
+          "number": 171,
+          "order": 171,
+          "removed": false,
+          "title": "Chapter 171",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/172",
+          "kind": "chapter",
+          "number": 172,
+          "order": 172,
+          "removed": false,
+          "title": "Chapter 172",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/173",
+          "kind": "chapter",
+          "number": 173,
+          "order": 173,
+          "removed": false,
+          "title": "Chapter 173",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/174",
+          "kind": "chapter",
+          "number": 174,
+          "order": 174,
+          "removed": false,
+          "title": "Chapter 174",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/175",
+          "kind": "chapter",
+          "number": 175,
+          "order": 175,
+          "removed": false,
+          "title": "Chapter 175",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/176",
+          "kind": "chapter",
+          "number": 176,
+          "order": 176,
+          "removed": false,
+          "title": "Chapter 176",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/177",
+          "kind": "chapter",
+          "number": 177,
+          "order": 177,
+          "removed": false,
+          "title": "Chapter 177",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/178",
+          "kind": "chapter",
+          "number": 178,
+          "order": 178,
+          "removed": false,
+          "title": "Chapter 178",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/179",
+          "kind": "chapter",
+          "number": 179,
+          "order": 179,
+          "removed": false,
+          "title": "Chapter 179",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/180",
+          "kind": "chapter",
+          "number": 180,
+          "order": 180,
+          "removed": false,
+          "title": "Chapter 180",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/181",
+          "kind": "chapter",
+          "number": 181,
+          "order": 181,
+          "removed": false,
+          "title": "Chapter 181",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/182",
+          "kind": "chapter",
+          "number": 182,
+          "order": 182,
+          "removed": false,
+          "title": "Chapter 182",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/183",
+          "kind": "chapter",
+          "number": 183,
+          "order": 183,
+          "removed": false,
+          "title": "Chapter 183",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/184",
+          "kind": "chapter",
+          "number": 184,
+          "order": 184,
+          "removed": false,
+          "title": "Chapter 184",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/185",
+          "kind": "chapter",
+          "number": 185,
+          "order": 185,
+          "removed": false,
+          "title": "Chapter 185",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/186",
+          "kind": "chapter",
+          "number": 186,
+          "order": 186,
+          "removed": false,
+          "title": "Chapter 186",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/187",
+          "kind": "chapter",
+          "number": 187,
+          "order": 187,
+          "removed": false,
+          "title": "Chapter 187",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/188",
+          "kind": "chapter",
+          "number": 188,
+          "order": 188,
+          "removed": false,
+          "title": "Chapter 188",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/189",
+          "kind": "chapter",
+          "number": 189,
+          "order": 189,
+          "removed": false,
+          "title": "Chapter 189",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/190",
+          "kind": "chapter",
+          "number": 190,
+          "order": 190,
+          "removed": false,
+          "title": "Chapter 190",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/191",
+          "kind": "chapter",
+          "number": 191,
+          "order": 191,
+          "removed": false,
+          "title": "Chapter 191",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/192",
+          "kind": "chapter",
+          "number": 192,
+          "order": 192,
+          "removed": false,
+          "title": "Chapter 192",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/193",
+          "kind": "chapter",
+          "number": 193,
+          "order": 193,
+          "removed": false,
+          "title": "Chapter 193",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/194",
+          "kind": "chapter",
+          "number": 194,
+          "order": 194,
+          "removed": false,
+          "title": "Chapter 194",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/195",
+          "kind": "chapter",
+          "number": 195,
+          "order": 195,
+          "removed": false,
+          "title": "Chapter 195",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/196",
+          "kind": "chapter",
+          "number": 196,
+          "order": 196,
+          "removed": false,
+          "title": "Chapter 196",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/197",
+          "kind": "chapter",
+          "number": 197,
+          "order": 197,
+          "removed": false,
+          "title": "Chapter 197",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/198",
+          "kind": "chapter",
+          "number": 198,
+          "order": 198,
+          "removed": false,
+          "title": "Chapter 198",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/199",
+          "kind": "chapter",
+          "number": 199,
+          "order": 199,
+          "removed": false,
+          "title": "Chapter 199",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/200",
+          "kind": "chapter",
+          "number": 200,
+          "order": 200,
+          "removed": false,
+          "title": "Chapter 200",
+          "updated_at": null
+        }
+      ],
+      "next_cursor": "inventory-key-2",
+      "observed_at": "2026-12-01T09:01:00Z",
+      "publication_id": "pub_fixture",
+      "schema_version": "1.0",
+      "source_id": "src_fixture",
+      "total_count": 211,
+      "watch_id": "watch_fixture"
+    }
+  }
+}

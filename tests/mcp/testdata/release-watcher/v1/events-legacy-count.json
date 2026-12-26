@@ -1,0 +1,43 @@
+{
+  "request": {
+    "watch_id": "watch_fixture"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "events": [
+        {
+          "count_delta": 1,
+          "current_count": 211,
+          "dedupe_key": "legacy-count-only",
+          "detected_at": "2026-11-01T12:00:00Z",
+          "event_id": "evt_count_only",
+          "event_type": "release.added",
+          "external_work_reference": "ncode:N1234A",
+          "fixture_extension": "preserved",
+          "metadata_changes": null,
+          "previous_count": 210,
+          "publication": {
+            "original_url": "https://ncode.syosetu.com/n1234a/",
+            "source_type": "naro",
+            "status": "ongoing",
+            "status_known": true
+          },
+          "publication_id": "pub_fixture",
+          "published_at": null,
+          "release_ids": [],
+          "releases": [],
+          "schema_version": "1.0",
+          "source_id": "src_fixture",
+          "url": "https://ncode.syosetu.com/n1234a/",
+          "watch_id": "watch_fixture",
+          "work": {
+            "original_title": "Example",
+            "publication_type": "wn"
+          }
+        }
+      ],
+      "next_cursor": "evt_count_only"
+    }
+  }
+}

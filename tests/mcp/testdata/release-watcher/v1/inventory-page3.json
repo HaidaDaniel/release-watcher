@@ -1,0 +1,125 @@
+{
+  "request": {
+    "watch_id": "watch_fixture",
+    "limit": 100,
+    "generation": "g2",
+    "after": "inventory-key-2"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "canonical_source": "narou/n1234a",
+      "complete": true,
+      "external_work_reference": "ncode:N1234A",
+      "generation": "g2",
+      "items": [
+        {
+          "external_id": "N1234A/201",
+          "kind": "chapter",
+          "number": 201,
+          "order": 201,
+          "removed": false,
+          "title": "Chapter 201",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/202",
+          "kind": "chapter",
+          "number": 202,
+          "order": 202,
+          "removed": false,
+          "title": "Chapter 202",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/203",
+          "kind": "chapter",
+          "number": 203,
+          "order": 203,
+          "removed": false,
+          "title": "Chapter 203",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/204",
+          "kind": "chapter",
+          "number": 204,
+          "order": 204,
+          "removed": false,
+          "title": "Chapter 204",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/205",
+          "kind": "chapter",
+          "number": 205,
+          "order": 205,
+          "removed": false,
+          "title": "Chapter 205",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/206",
+          "kind": "chapter",
+          "number": 206,
+          "order": 206,
+          "removed": false,
+          "title": "Chapter 206",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/207",
+          "kind": "chapter",
+          "number": 207,
+          "order": 207,
+          "removed": false,
+          "title": "Chapter 207",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/208",
+          "kind": "chapter",
+          "number": 208,
+          "order": 208,
+          "removed": false,
+          "title": "Chapter 208",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/209",
+          "kind": "chapter",
+          "number": 209,
+          "order": 209,
+          "removed": false,
+          "title": "Chapter 209",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/210",
+          "kind": "chapter",
+          "number": 210,
+          "order": 210,
+          "removed": false,
+          "title": "Chapter 210",
+          "updated_at": null
+        },
+        {
+          "external_id": "N1234A/211",
+          "kind": "chapter",
+          "number": 211,
+          "order": 211,
+          "removed": false,
+          "title": "Chapter 211",
+          "updated_at": null
+        }
+      ],
+      "next_cursor": "",
+      "observed_at": "2026-12-01T09:01:00Z",
+      "publication_id": "pub_fixture",
+      "schema_version": "1.0",
+      "source_id": "src_fixture",
+      "total_count": 211,
+      "watch_id": "watch_fixture"
+    }
+  }
+}

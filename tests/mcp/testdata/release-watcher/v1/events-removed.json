@@ -1,0 +1,58 @@
+{
+  "request": {
+    "after": "evt_fixture_2",
+    "limit": 100,
+    "watch_id": "watch_fixture"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "events": [
+        {
+          "count_delta": null,
+          "current_count": null,
+          "dedupe_key": "0000000000000000000000000000000000000000000000000000000000000003",
+          "detected_at": "2026-12-01T09:04:00Z",
+          "event_id": "evt_fixture_3",
+          "event_type": "release.removed",
+          "external_work_reference": "ncode:N1234A",
+          "metadata_changes": null,
+          "previous_count": null,
+          "publication": {
+            "original_url": "https://ncode.syosetu.com/n1234a/",
+            "source_type": "naro",
+            "status": "ongoing",
+            "status_known": true
+          },
+          "publication_id": "pub_fixture",
+          "published_at": null,
+          "release_ids": [
+            "N1234A/212"
+          ],
+          "releases": [
+            {
+              "external_id": "N1234A/212",
+              "kind": "chapter",
+              "number": "212",
+              "published_at": null,
+              "removed_at": "2026-12-01T09:04:00Z",
+              "title": "Chapter 212 (revised)",
+              "url": "https://ncode.syosetu.com/n1234a/212/"
+            }
+          ],
+          "schema_version": "1.0",
+          "source_id": "src_fixture",
+          "url": "https://ncode.syosetu.com/n1234a/",
+          "watch_id": "watch_fixture",
+          "work": {
+            "original_title": "Example",
+            "publication_type": "wn",
+            "title_en": null,
+            "title_ru": null
+          }
+        }
+      ],
+      "next_cursor": "evt_fixture_3"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "watch_id": "watch_fixture"
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "duration_ms": 0,
+      "error": null,
+      "events_created": 0,
+      "generation": "g2",
+      "last_success_at": "2026-12-01T09:01:00Z",
+      "mode": "catalog",
+      "next_allowed_at": "2026-12-01T09:02:00Z",
+      "outcome": "baseline",
+      "partial": false,
+      "publication_id": "pub_fixture",
+      "watch_id": "watch_fixture"
+    }
+  }
+}

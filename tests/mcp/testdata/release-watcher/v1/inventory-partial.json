@@ -1,0 +1,33 @@
+{
+  "request": {
+    "watch_id": "watch_fixture",
+    "limit": 100
+  },
+  "result": {
+    "isError": false,
+    "structuredContent": {
+      "canonical_source": "narou/n1234a",
+      "complete": false,
+      "external_work_reference": "ncode:N1234A",
+      "generation": "g1",
+      "items": [
+        {
+          "external_id": "N1234A/1",
+          "kind": "chapter",
+          "number": 1,
+          "order": 1,
+          "removed": false,
+          "title": "Chapter 1",
+          "updated_at": null
+        }
+      ],
+      "next_cursor": "",
+      "observed_at": "2026-12-01T09:00:00Z",
+      "publication_id": "pub_fixture",
+      "schema_version": "1.0",
+      "source_id": "src_fixture",
+      "total_count": 211,
+      "watch_id": "watch_fixture"
+    }
+  }
+}
