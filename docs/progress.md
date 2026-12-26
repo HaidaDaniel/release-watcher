@@ -103,6 +103,17 @@ The root lockfile selects the reviewed APK source `773b69a` for Supervised
 tasks. Check a frozen install and the task verification record before
 handoff. Project enrollment and permission to run a task remain separate.
 
+## 0034 · Supervised handoff
+
+On 2026-12-26 the visible OpenCode worker used DeepSeek V4.1 Flash to add
+the handoff checklist to [the task guide](task-system.md). First launch
+recovery retained the original APK run and checkout across the parallel
+0035 changes. The worker exited before review. APK verification
+`verify-1798328333970-ijd0e8` passed all four checks on `037cd16`.
+Independent Codex review `evidence-1798328373252-6a1dph` passed on the
+same commit. The gate passed and `d95895c` recorded completion.
+This documentation change leaves deployment, NAS services and MCP untouched.
+
 ## Unified Media Library W0
 
 Registered W1 provider tasks 0035–0040 on the isolated planning branch. No execution, deployment or change to 0034. See [integration notes](media-core-w0.md).
