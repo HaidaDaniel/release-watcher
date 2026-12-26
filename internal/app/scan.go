@@ -149,6 +149,9 @@ func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string,
 		if compareErr != nil {
 			return compareErr
 		}
+		if err := recordObservation(ctx, q, fresh.publication, snapshot, now); err != nil {
+			return err
+		}
 		if change.Baseline {
 			return s.applyBaseline(ctx, q, fresh, snapshot, change, now, start)
 		}
@@ -449,4 +452,20 @@ func boundedMessage(value string) string {
 		return value
 	}
 	return value[:max]
+}
+
+// Adapter warnings can be empty on a short first page with a larger API total.
+func recordObservation(ctx context.Context, q *store.Queries, pub *domain.Publication, snapshot *source.Snapshot, now time.Time) error {
+	if err := q.UpdateSourceFields(ctx, pub.SourceID, snapshot.FieldsAvailable, now); err != nil {
+		return err
+	}
+	count := int64(len(dedupeSourceReleases(snapshot.Releases)))
+	warnings := snapshot.Warnings
+	if snapshot.SourceKind == domain.SourceNaro && !snapshot.Complete && len(warnings) == 0 {
+		warnings = []string{fmt.Sprintf("incomplete catalog: observed %d of %d", count, snapshot.Count)}
+	}
+	return q.RecordObservation(ctx, pub.ID, domain.Observation{
+		ObservedAt: snapshot.ObservedAt, ObservedCount: count, ReportedCount: snapshot.Count,
+		Mode: snapshot.Mode, Complete: snapshot.Complete, Warnings: warnings,
+	})
 }

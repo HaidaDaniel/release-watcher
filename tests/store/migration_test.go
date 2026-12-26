@@ -78,7 +78,7 @@ func TestSchemaTwoDatabaseMigratesDeliveriesToCanceledStatus(t *testing.T) {
 	}
 	defer s.Close()
 	version, err := s.SchemaVersion(ctx)
-	if err != nil || version != 3 {
+	if err != nil || version != 4 {
 		t.Fatalf("schema version = %d err=%v", version, err)
 	}
 	deliveries, err := s.Queries().ListDeliveriesByEvent(ctx, "evt_old")

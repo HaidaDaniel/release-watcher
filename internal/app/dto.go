@@ -3,6 +3,8 @@ package app
 import (
 	"encoding/json"
 	"time"
+
+	"github.com/HaidaDaniel/release-watcher/internal/domain"
 )
 
 // WatchView is the stable JSON shape for one observation.
@@ -103,13 +105,14 @@ type ScanRunView struct {
 }
 
 type ShowResult struct {
-	Watch       WatchView         `json:"watch"`
-	Work        WorkView          `json:"work"`
-	Publication PublicationView   `json:"publication"`
-	Source      SourceView        `json:"source"`
-	Releases    []ReleaseView     `json:"releases"`
-	Events      []json.RawMessage `json:"events"`
-	Scans       []ScanRunView     `json:"scans"`
+	Observation *domain.Observation `json:"observation"`
+	Watch       WatchView           `json:"watch"`
+	Work        WorkView            `json:"work"`
+	Publication PublicationView     `json:"publication"`
+	Source      SourceView          `json:"source"`
+	Releases    []ReleaseView       `json:"releases"`
+	Events      []json.RawMessage   `json:"events"`
+	Scans       []ScanRunView       `json:"scans"`
 }
 
 type EventsResult struct {

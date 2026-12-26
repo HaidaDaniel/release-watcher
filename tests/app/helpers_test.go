@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +27,7 @@ type naroFixture struct {
 	end         int
 	failAPI     bool
 	failCatalog bool
+	visible     int
 	server      *httptest.Server
 }
 
@@ -60,7 +62,13 @@ func newNaroFixture(t *testing.T, chapters []string) *naroFixture {
 				return
 			}
 			w.Header().Set("Content-Type", "text/html")
-			_, _ = w.Write([]byte(naroCatalog(f.chapters)))
+			chapters := f.chapters
+			if f.visible > 0 && f.visible < len(chapters) {
+				chapters = chapters[:f.visible]
+			}
+			page, _ := strconv.Atoi(r.URL.Query().Get("p"))
+			offset := min(max(0, page-1)*100, len(chapters))
+			_, _ = w.Write([]byte(naroCatalog(chapters[offset:min(offset+100, len(chapters))], offset)))
 		default:
 			http.NotFound(w, r)
 		}
@@ -69,11 +77,11 @@ func newNaroFixture(t *testing.T, chapters []string) *naroFixture {
 	return f
 }
 
-func naroCatalog(chapters []string) string {
+func naroCatalog(chapters []string, offset int) string {
 	var b strings.Builder
 	b.WriteString(`<div class="p-eplist">`)
 	for i, title := range chapters {
-		fmt.Fprintf(&b, `<div class="p-eplist__sublist"><a href="/n2166fe/%d/" class="p-eplist__subtitle">%s</a><div class="p-eplist__update">2023/08/01 22:25</div></div>`, i+1, title)
+		fmt.Fprintf(&b, `<div class="p-eplist__sublist"><a href="/n2166fe/%d/" class="p-eplist__subtitle">%s</a><div class="p-eplist__update">2023/08/01 22:25</div></div>`, offset+i+1, title)
 	}
 	b.WriteString(`</div>`)
 	return b.String()

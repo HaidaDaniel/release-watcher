@@ -90,9 +90,8 @@ func (s *Service) Add(ctx context.Context, in AddInput) (*AddResult, *Error) {
 		src, srcErr := q.GetSourceByKindExternal(ctx, snapshot.SourceKind, snapshot.ExternalID)
 		switch {
 		case srcErr == nil:
-			if err := q.UpdateSourceFields(ctx, src.ID, snapshot.FieldsAvailable, now); err != nil {
-				return err
-			}
+			// Duplicate adds and watch repair do not replace stored releases.
+			// Keep the corresponding source evidence until a scan commits.
 		case errors.Is(srcErr, store.ErrNotFound):
 			src = &domain.Source{
 				ID:              id.New("src"),
@@ -231,6 +230,9 @@ func (s *Service) Add(ctx context.Context, in AddInput) (*AddResult, *Error) {
 			if err := q.InsertRelease(ctx, &release); err != nil {
 				return err
 			}
+		}
+		if err := recordObservation(ctx, q, pub, snapshot, now); err != nil {
+			return err
 		}
 		if err := q.InsertScanRun(ctx, &domain.ScanRun{
 			ID: id.New("scan"), WatchID: watchID, PublicationID: pub.ID,

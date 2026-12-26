@@ -99,8 +99,8 @@ func TestMigrationsIdempotentAndRestart(t *testing.T) {
 	ctx := context.Background()
 
 	v, err := s.SchemaVersion(ctx)
-	if err != nil || v != 3 {
-		t.Fatalf("schema version = %d, err=%v; want 3", v, err)
+	if err != nil || v != 4 {
+		t.Fatalf("schema version = %d, err=%v; want 4", v, err)
 	}
 
 	f := createFixture(t, s, "N1000AA", true, time.Now().UTC())
@@ -113,7 +113,7 @@ func TestMigrationsIdempotentAndRestart(t *testing.T) {
 		t.Fatalf("reopen: %v", err)
 	}
 	defer reopened.Close()
-	if v, err := reopened.SchemaVersion(ctx); err != nil || v != 3 {
+	if v, err := reopened.SchemaVersion(ctx); err != nil || v != 4 {
 		t.Fatalf("reopened schema version = %d, err=%v", v, err)
 	}
 	got, err := reopened.Queries().GetWork(ctx, f.work.ID)
