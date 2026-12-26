@@ -166,3 +166,30 @@ func TestCountOnlyUntilFirstCompletePageSet(t *testing.T) {
 		t.Fatalf("recovery %+v", show)
 	}
 }
+
+func TestMetadataWhileEstablishingCatalog(t *testing.T) {
+	for _, visible := range []int{0, 2} {
+		n := newNaroFixture(t, chapterTitles(3))
+		n.showFirst(1)
+		env := newTestEnv(t, n)
+		id := addNaro(t, env, nil).WatchID
+		n.setMeta("Retitled", 0)
+		n.showFirst(visible)
+		if r := scanID(t, env, id); r.Failed != 0 || r.EventsCreated != 2 {
+			t.Fatalf("metadata on recovery %+v", r)
+		}
+		n.showFirst(0)
+		if r := scanID(t, env, id); r.Failed != 0 || r.EventsCreated != 0 {
+			t.Fatalf("replay %+v", r)
+		}
+		show := mustShow(t, env, id)
+		events := decodeEvents(t, &app.EventsResult{Events: show.Events})
+		types := map[string]int{}
+		for _, e := range events {
+			types[e.EventType]++
+		}
+		if len(events) != 2 || types["publication.status_changed"] != 1 || types["publication.metadata_changed"] != 1 || show.Work.OriginalTitle != "Retitled" || show.Publication.Status != "completed" || len(show.Releases) != 3 {
+			t.Fatalf("metadata history %+v", events)
+		}
+	}
+}

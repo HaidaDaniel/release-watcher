@@ -42,24 +42,14 @@ type Change struct {
 // CompareObserved distinguishes a persisted watch from proof of a full
 // initial catalogue. Sliding feed windows never require that proof.
 func CompareObserved(pub *domain.Publication, watch *domain.Watch, work *domain.Work, snapshot *source.Snapshot, existing []domain.Release, previous *domain.Observation, now time.Time) (Change, error) {
-	if snapshot != nil && snapshot.SourceKind == domain.SourceNaro && (previous == nil || previous.LastGoodGeneration == nil) {
-		if pub == nil || watch == nil || work == nil || !snapshot.Mode.Valid() {
-			return Change{}, fmt.Errorf("scan: invalid reconciliation input")
-		}
-		// The observation records the visible prefix, but a partial
-		// recovery cannot promote a count-only watch or reset its baseline.
-		if watch.Mode == domain.ModeCountOnly && snapshot.Mode == domain.ModeCatalog && !snapshot.Complete {
-			return Change{Mode: domain.ModeCountOnly}, nil
-		}
-		return reconcile(pub.ID, snapshot, existing, now), nil
-	}
-	return Compare(pub, watch, work, snapshot, existing, now)
+	needsBaseline := previous == nil || previous.LastGoodGeneration == nil
+	return compare(pub, watch, work, snapshot, existing, now, needsBaseline)
 }
 
 // Reuse identities while building a silent baseline. Only a complete
 // catalogue can establish that a stored release has disappeared.
-func reconcile(publicationID string, snapshot *source.Snapshot, existing []domain.Release, now time.Time) Change {
-	change := Change{Reconcile: true, Mode: snapshot.Mode, Complete: snapshot.Complete}
+func reconcile(change Change, publicationID string, snapshot *source.Snapshot, existing []domain.Release, now time.Time) Change {
+	change.Reconcile = true
 	byID := map[string]domain.Release{}
 	for _, r := range existing {
 		byID[r.ExternalID] = r
@@ -96,6 +86,10 @@ func reconcile(publicationID string, snapshot *source.Snapshot, existing []domai
 
 // Compare implements the baseline, catalog, count-only and reconciliation rules.
 func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, snapshot *source.Snapshot, existing []domain.Release, now time.Time) (Change, error) {
+	return compare(pub, watch, work, snapshot, existing, now, false)
+}
+
+func compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, snapshot *source.Snapshot, existing []domain.Release, now time.Time, needsBaseline bool) (Change, error) {
 	if pub == nil || watch == nil || work == nil || snapshot == nil {
 		return Change{}, fmt.Errorf("scan: missing comparison input")
 	}
@@ -105,24 +99,9 @@ func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, sn
 	change := Change{Mode: snapshot.Mode, Complete: snapshot.Complete}
 
 	if watch.BaselineEstablishedAt == nil {
-		change.Baseline = true
-		seen := map[string]bool{}
-		for _, r := range snapshot.Releases {
-			if seen[r.ExternalID] {
-				continue
-			}
-			seen[r.ExternalID] = true
-			change.Added = append(change.Added, toDomainRelease(r, pub.ID, now, true))
-		}
+		change = reconcile(change, pub.ID, snapshot, existing, now)
+		change.Baseline, change.Reconcile = true, false
 		return change, nil
-	}
-
-	if watch.Mode == domain.ModeCountOnly && snapshot.Mode == domain.ModeCatalog {
-		if len(snapshot.Releases) == 0 || !snapshot.Complete {
-			change.Mode = domain.ModeCountOnly
-			return change, nil
-		}
-		return reconcile(pub.ID, snapshot, existing, now), nil
 	}
 
 	if snapshot.Metadata.OriginalTitle != "" && snapshot.Metadata.OriginalTitle != work.OriginalTitle {
@@ -136,6 +115,17 @@ func Compare(pub *domain.Publication, watch *domain.Watch, work *domain.Work, sn
 		change.NewStatus = snapshot.Metadata.Status
 		change.OldStatusSource = pub.StatusSource
 		change.NewStatusSource = snapshot.Metadata.StatusSource
+	}
+
+	if watch.Mode == domain.ModeCountOnly && snapshot.Mode == domain.ModeCatalog {
+		if len(snapshot.Releases) == 0 || !snapshot.Complete {
+			change.Mode = domain.ModeCountOnly
+			return change, nil
+		}
+		return reconcile(change, pub.ID, snapshot, existing, now), nil
+	}
+	if needsBaseline && snapshot.SourceKind == domain.SourceNaro {
+		return reconcile(change, pub.ID, snapshot, existing, now), nil
 	}
 
 	isFeed := snapshot.SourceKind == domain.SourceRSS || snapshot.SourceKind == domain.SourceAtom

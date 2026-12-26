@@ -156,13 +156,6 @@ func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string,
 		if err := recordObservation(ctx, q, fresh.publication, snapshot, now); err != nil {
 			return err
 		}
-		if change.Baseline || change.Reconcile {
-			if err := s.applyBaseline(ctx, q, fresh, snapshot, change, now, start); err != nil {
-				return err
-			}
-			outcome = "baseline"
-			return nil
-		}
 		var count int
 		count, outcome, err = s.applyChange(ctx, q, fresh, snapshot, change, now, start)
 		if err != nil {
@@ -175,78 +168,16 @@ func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string,
 		s.recordFailure(b, start, txErr)
 		return 0, "", "", txErr
 	}
-	if outcome == "" {
-		outcome = "baseline"
-	}
-	if outcome == "baseline" {
-		events = 0
-	}
 	return events, outcome, mode, nil
 }
 
-func (s *Service) applyBaseline(ctx context.Context, q *store.Queries, b *bundle, snapshot *source.Snapshot, change scan.Change, now, started time.Time) error {
-	if snapshot.Metadata.OriginalTitle != "" && snapshot.Metadata.OriginalTitle != b.work.OriginalTitle {
-		if err := q.UpdateWorkOriginalTitle(ctx, b.work.ID, snapshot.Metadata.OriginalTitle, now); err != nil {
-			return err
-		}
-	}
-	for i := range change.Added {
-		release := change.Added[i]
-		if release.ID == "" {
-			release.ID = id.New("rel")
-			release.IsBaseline = true
-			if err := q.InsertRelease(ctx, &release); err != nil {
-				return err
-			}
-		} else {
-			release.IsBaseline = true
-			if err := q.UpdateRelease(ctx, &release); err != nil {
-				return err
-			}
-		}
-	}
-	for _, release := range change.Removed {
-		if err := q.MarkReleaseRemoved(ctx, release.ID, now); err != nil {
-			return err
-		}
-	}
-	count := int64(len(change.Added))
-	if snapshot.Mode == domain.ModeCountOnly || len(change.Added) == 0 {
-		count = snapshot.Count
-	}
-	nextCheck := s.nextCheckAfter(now, time.Duration(b.watch.IntervalSeconds)*time.Second)
-	if err := q.UpdateWatchBaseline(ctx, b.watch.ID, now, &count, change.Mode, now); err != nil {
-		return err
-	}
-	if err := q.UpdateWatchAfterSuccess(ctx, b.watch.ID, now, now, nextCheck, change.Mode, now); err != nil {
-		return err
-	}
-	b.publication.Status = snapshot.Metadata.Status
-	b.publication.StatusSource = snapshot.Metadata.StatusSource
-	b.publication.LastPublishedAt = snapshot.Metadata.LastPublishedAt
-	b.publication.LastCheckedAt = &now
-	b.publication.NextCheckAt = &nextCheck
-	countValue := snapshot.Count
-	if int64(len(change.Added)) > countValue {
-		countValue = int64(len(change.Added))
-	}
-	b.publication.ReleaseCount = &countValue
-	if err := q.UpdatePublicationAfterScan(ctx, b.publication, now); err != nil {
-		return err
-	}
-	return q.InsertScanRun(ctx, &domain.ScanRun{
-		ID: id.New("scan"), WatchID: b.watch.ID, PublicationID: b.publication.ID,
-		StartedAt: started, FinishedAt: s.now(), Result: domain.ScanBaseline,
-		DurationMillis: s.now().Sub(started).Milliseconds(),
-	})
-}
-
 func (s *Service) applyChange(ctx context.Context, q *store.Queries, b *bundle, snapshot *source.Snapshot, change scan.Change, now, started time.Time) (int, string, error) {
+	baseline := change.Baseline || change.Reconcile
 	for i := range change.Added {
 		release := change.Added[i]
 		if release.ID == "" {
 			release.ID = id.New("rel")
-			release.IsBaseline = false
+			release.IsBaseline = baseline
 			if err := q.InsertRelease(ctx, &release); err != nil {
 				return 0, "", err
 			}
@@ -274,11 +205,20 @@ func (s *Service) applyChange(ctx context.Context, q *store.Queries, b *bundle, 
 			return 0, "", err
 		}
 	}
-	if change.TitleChanged {
-		if err := q.UpdateWorkOriginalTitle(ctx, b.work.ID, change.NewTitle, now); err != nil {
+	if baseline {
+		count := int64(len(change.Added))
+		if snapshot.Mode == domain.ModeCountOnly || count == 0 {
+			count = snapshot.Count
+		}
+		if err := q.UpdateWatchBaseline(ctx, b.watch.ID, now, &count, change.Mode, now); err != nil {
 			return 0, "", err
 		}
-		b.work.OriginalTitle = change.NewTitle
+	}
+	if title := snapshot.Metadata.OriginalTitle; change.TitleChanged || (change.Baseline && title != "" && title != b.work.OriginalTitle) {
+		if err := q.UpdateWorkOriginalTitle(ctx, b.work.ID, title, now); err != nil {
+			return 0, "", err
+		}
+		b.work.OriginalTitle = title
 	}
 
 	interval := time.Duration(b.watch.IntervalSeconds) * time.Second
@@ -310,6 +250,11 @@ func (s *Service) applyChange(ctx context.Context, q *store.Queries, b *bundle, 
 		return 0, "", err
 	}
 
+	// Baseline identities are never notifications. API metadata is
+	// independent of catalogue completeness once a watch exists.
+	if baseline {
+		change.Added, change.Removed = nil, nil
+	}
 	events, buildErr := s.buildChangeEvents(b, change, now)
 	if buildErr != nil {
 		return 0, "", buildErr
@@ -347,6 +292,9 @@ func (s *Service) applyChange(ctx context.Context, q *store.Queries, b *bundle, 
 	if created > 0 {
 		result = domain.ScanOK
 		outcome = "ok"
+	} else if baseline {
+		result = domain.ScanBaseline
+		outcome = "baseline"
 	}
 	if err := q.InsertScanRun(ctx, &domain.ScanRun{
 		ID: id.New("scan"), WatchID: b.watch.ID, PublicationID: b.publication.ID,
