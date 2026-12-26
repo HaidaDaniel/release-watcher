@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -17,7 +18,7 @@ func requireRefusal(t *testing.T, snapshot *source.Snapshot, err error, code str
 	t.Helper()
 	e, ok := err.(*source.Error)
 	if snapshot != nil || !ok || e.Code != code || e.Temporary {
-		t.Fatalf("want permanent %s and no snapshot, got %+v, %v", code, snapshot, err)
+		t.Fatalf("want permanent %s and no snapshot, got snapshot=%t, err=%v", code, snapshot != nil, err)
 	}
 }
 
@@ -94,21 +95,34 @@ func TestNaroRefusalNeverDegradesToCountOnly(t *testing.T) {
 		name     string
 		rejectAt int32
 		status   int
+		location string
 		want     string
 	}{
-		{"API redirect", 1, http.StatusFound, source.CodePolicyDenied},
-		{"catalog redirect", 2, http.StatusTemporaryRedirect, source.CodePolicyDenied},
-		{"later page redirect", 3, http.StatusFound, source.CodePolicyDenied},
-		{"catalog denied by source", 2, http.StatusForbidden, source.CodeForbidden},
+		{"API redirect", 1, http.StatusFound, "/next", source.CodePolicyDenied},
+		{"catalog redirect", 2, http.StatusTemporaryRedirect, "/next", source.CodePolicyDenied},
+		{"later page redirect", 3, http.StatusFound, "/next", source.CodePolicyDenied},
+		{"missing location", 2, http.StatusFound, "", source.CodePolicyDenied},
+		{"malformed location", 2, http.StatusFound, "/wrong%", source.CodePolicyDenied},
+		{"catalog denied by source", 2, http.StatusForbidden, "", source.CodeForbidden},
+		{"oversized refusal", 2, http.StatusUnauthorized, "", source.CodeForbidden},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				n := calls.Add(1)
+				if n > tc.rejectAt {
+					http.Error(w, "unexpected request", http.StatusBadRequest)
+					return
+				}
 				switch n {
 				case tc.rejectAt:
-					w.Header().Set("Location", "/outside-grant")
+					if tc.location != "" {
+						w.Header().Set("Location", tc.location)
+					}
 					w.WriteHeader(tc.status)
+					if tc.status == http.StatusUnauthorized {
+						io.WriteString(w, strings.Repeat("x", 65537))
+					}
 				case 1:
 					io.WriteString(w, `[{"allcount":1},{"ncode":"N2166FE","general_all_no":101}]`)
 				default:
@@ -116,7 +130,7 @@ func TestNaroRefusalNeverDegradesToCountOnly(t *testing.T) {
 				}
 			}))
 			defer server.Close()
-			adapter := source.NewNaro(testClient())
+			adapter := source.NewNaro(httpx.New(httpx.Config{AllowPrivateHosts: true, MaxBodyBytes: 65536, MaxRetries: 1, MaxRedirects: 3}))
 			adapter.APIBase, adapter.CatalogBase = server.URL+"/api/", server.URL+"/"
 			snapshot, err := adapter.Fetch(t.Context(), "https://ncode.syosetu.com/n2166fe/")
 			requireRefusal(t, snapshot, err, tc.want)

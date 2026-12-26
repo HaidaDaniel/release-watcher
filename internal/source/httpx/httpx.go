@@ -175,10 +175,21 @@ func (c *Client) Get(ctx context.Context, raw string) (*Response, error) {
 // GetExact never extends a grant to a redirect, even on the same host.
 func (c *Client) GetExact(ctx context.Context, raw string) (*Response, error) {
 	client := *c.http
-	client.CheckRedirect = func(*http.Request, []*http.Request) error {
-		return &Error{Code: CodePolicyDenied, Message: "source redirect is not approved"}
-	}
+	client.Transport = exactTransport{client.Transport}
 	return c.get(ctx, raw, &client)
+}
+
+type exactTransport struct{ http.RoundTripper }
+
+func (t exactTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := t.RoundTripper.RoundTrip(req)
+	// CheckRedirect runs only after net/http has parsed a usable Location.
+	// A missing or malformed one must also stop the fetch without a retry.
+	if err == nil && resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		_ = resp.Body.Close()
+		return nil, &Error{Code: CodePolicyDenied, Message: "source redirect is not approved", StatusCode: resp.StatusCode}
+	}
+	return resp, err
 }
 
 func (c *Client) get(ctx context.Context, raw string, client *http.Client) (*Response, error) {
@@ -215,6 +226,12 @@ func (c *Client) get(ctx context.Context, raw string, client *http.Client) (*Res
 			return nil, mapped
 		}
 
+		// A broken or oversized error body cannot turn a refusal into a
+		// retryable read error or a count-only catalog snapshot.
+		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+			_ = resp.Body.Close()
+			return nil, statusError(resp.StatusCode)
+		}
 		body, readErr := readLimited(resp.Body, c.cfg.MaxBodyBytes)
 		_ = resp.Body.Close()
 		if readErr != nil {

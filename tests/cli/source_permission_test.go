@@ -18,12 +18,23 @@ func TestCLINaroPermissions(t *testing.T) {
 		catalog = "RELEASE_WATCHER_NARO_CATALOG_APPROVED"
 	)
 	var calls atomic.Int32
+	var forbidden atomic.Bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		switch r.URL.Path {
 		case "/api/":
+			if forbidden.Load() {
+				io.WriteString(w, `[{"allcount":1},{"ncode":"N1234A","title":"Fixture","general_all_no":2}]`)
+				return
+			}
 			io.WriteString(w, `[{"allcount":1},{"ncode":"N1234A","title":"Fixture","general_all_no":1}]`)
 		case "/n1234a/":
+			if forbidden.Load() {
+				w.Header().Set("Content-Length", "2048")
+				w.WriteHeader(http.StatusForbidden)
+				io.WriteString(w, "Denied")
+				return
+			}
 			io.WriteString(w, `<a class="p-eplist__subtitle" href="/n1234a/1/">One</a>`)
 		default:
 			http.NotFound(w, r)
@@ -93,6 +104,16 @@ func TestCLINaroPermissions(t *testing.T) {
 		}
 	}
 	env[catalog] = "true"
+	// A truncated 403 must win over a higher API count without retries or events.
+	forbidden.Store(true)
+	denied := run(cli.ExitPartial, "scan", "--id", id)
+	state := run(cli.ExitOK, "show", id)
+	if calls.Swap(0) != 2 || denied["events_created"] != float64(0) ||
+		state["watch"].(map[string]any)["last_error_category"] != "source_forbidden" ||
+		!reflect.DeepEqual(state["releases"], before["releases"]) || !reflect.DeepEqual(state["events"], before["events"]) {
+		t.Fatalf("unexpected state after a truncated 403: %v", state)
+	}
+	forbidden.Store(false)
 	if retry := run(cli.ExitOK, "scan", "--id", id); calls.Load() != 2 || retry["events_created"] != float64(0) {
 		t.Fatalf("retry made %d requests, scan=%v", calls.Load(), retry)
 	}
