@@ -1,6 +1,6 @@
 # Task 0033 - Pin the reviewed APK build for Supervised tasks
 
-State: doing
+State: done
 Owner: codex-w2-apk
 Mode: mvp
 Lane: implementation
