@@ -250,7 +250,10 @@ func newMutationLimiter(rate float64, burst int) *mutationLimiter {
 	return &mutationLimiter{rate: rate, burst: float64(burst), tokens: float64(burst), last: time.Now()}
 }
 
-func (l *mutationLimiter) allow() bool {
+func (l *mutationLimiter) allow() bool { return l.take().IsZero() }
+
+// take returns a zero time on admission or the earliest refill on denial.
+func (l *mutationLimiter) take() time.Time {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
@@ -260,8 +263,8 @@ func (l *mutationLimiter) allow() bool {
 	}
 	l.last = now
 	if l.tokens < 1 {
-		return false
+		return now.Add(time.Duration((1-l.tokens)/l.rate*float64(time.Second)) + time.Nanosecond)
 	}
 	l.tokens--
-	return true
+	return time.Time{}
 }

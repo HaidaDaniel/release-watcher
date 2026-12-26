@@ -64,6 +64,7 @@ func (f *catalogFixture) calls() int {
 }
 
 type catalogEnv struct {
+	naro   *source.NaroAdapter
 	svc    *app.Service
 	db     *store.Store
 	server *httptest.Server
@@ -88,7 +89,7 @@ func (f *catalogFixture) open(t *testing.T, dir string, write bool) *catalogEnv 
 	}
 	ts := httptest.NewServer(server.Handler())
 	t.Cleanup(ts.Close)
-	return &catalogEnv{svc, db, ts}
+	return &catalogEnv{naro: naro, svc: svc, db: db, server: ts}
 }
 
 func TestInventoryDiscovery(t *testing.T) {

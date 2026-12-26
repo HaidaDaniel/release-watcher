@@ -81,6 +81,12 @@ func (s *Server) registerTools() {
 		return
 	}
 	sdkmcp.AddTool(s.sdk, &sdkmcp.Tool{
+		Name:        "scan_watch",
+		Title:       "Check one watch",
+		Description: "Check one active watch with explicit user confirmation. Respect next_allowed_at. If interrupted, use get_watch to reconcile before retrying.",
+		Annotations: &sdkmcp.ToolAnnotations{DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(true)},
+	}, s.scanWatch)
+	sdkmcp.AddTool(s.sdk, &sdkmcp.Tool{
 		Name:        writeAddWatch,
 		Title:       "Add watch",
 		Description: "Add a source URL and store a silent baseline. Requires explicit user confirmation before calling.",
@@ -269,4 +275,23 @@ func (s *Server) listReleaseInventory(ctx context.Context, _ *sdkmcp.CallToolReq
 		return toolError(e), nil, nil
 	}
 	return toolResult(page)
+}
+
+func (s *Server) scanWatch(ctx context.Context, _ *sdkmcp.CallToolRequest, in watchIDInput) (*sdkmcp.CallToolResult, any, error) {
+	if retry := s.mutations.take(); !retry.IsZero() {
+		r, _, _ := toolResult(map[string]any{"error": app.ErrorView{Code: "mcp_rate_limited", Message: "too many mutation requests"}, "next_allowed_at": retry.UTC()})
+		r.IsError = true
+		return r, nil, nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, s.cfg.RequestTimeout)
+	defer cancel()
+	result, e := s.svc.ScanWatch(ctx, in.WatchID)
+	if e != nil {
+		return toolError(e), nil, nil
+	}
+	r, _, _ := toolResult(result)
+	if result.Error != nil {
+		r.IsError = true
+	}
+	return r, nil, nil
 }

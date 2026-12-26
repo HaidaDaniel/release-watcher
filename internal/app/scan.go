@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/HaidaDaniel/release-watcher/internal/domain"
@@ -71,7 +72,7 @@ func (s *Service) Scan(ctx context.Context, opts ScanOptions) (*ScanResult, *Err
 		if ctx.Err() != nil {
 			break
 		}
-		watchResult := s.scanWatch(ctx, watch)
+		watchResult := s.scanWatch(ctx, watch, false)
 		result.Results = append(result.Results, watchResult)
 		result.Scanned++
 		if watchResult.Outcome == "error" {
@@ -95,12 +96,88 @@ func (s *Service) Scan(ctx context.Context, opts ScanOptions) (*ScanResult, *Err
 	return result, nil
 }
 
-func (s *Service) scanWatch(parent context.Context, watch domain.Watch) ScanWatchResult {
+// ManualScanResult reports the attempted scan and the persisted retry window.
+// An interrupted HTTP response can be reconciled through get_watch.
+type ManualScanResult struct {
+	ScanWatchResult
+	Partial       bool       `json:"partial"`
+	NextAllowedAt *time.Time `json:"next_allowed_at"`
+	LastSuccessAt *time.Time `json:"last_success_at"`
+	Generation    string     `json:"generation,omitempty"`
+}
+
+func activeWatch(w *domain.Watch) bool {
+	return w.Enabled && w.PausedAt == nil && w.RemovedAt == nil
+}
+
+// A manual check may precede the next scheduled run, but must respect the
+// one-minute minimum and persisted failure backoff, even across pause/resume.
+func manualAllowedAt(w *domain.Watch) time.Time {
+	if w.LastCheckAt == nil {
+		return time.Time{}
+	}
+	delay := time.Minute
+	if w.ConsecutiveFailures > 0 {
+		delay = max(delay, scan.RetryDelay(time.Duration(w.IntervalSeconds)*time.Second, w.ConsecutiveFailures))
+	}
+	return w.LastCheckAt.Add(delay)
+}
+
+// ScanWatch accepts one active ID only. It shares the scheduler lock and
+// transaction path without flushing deliveries belonging to other watches.
+func (s *Service) ScanWatch(ctx context.Context, id string) (*ManualScanResult, *Error) {
+	if strings.TrimSpace(id) == "" {
+		return nil, newError("invalid_argument", "one watch_id is required", nil)
+	}
+	release, err := lock.Acquire(ctx, s.cfg.LockPath)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	defer release()
+	q := s.store.Queries()
+	w, err := q.GetWatch(ctx, id)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	if !activeWatch(w) {
+		return nil, newError("watch_inactive", "watch is paused or removed", nil)
+	}
+	next := manualAllowedAt(w)
+	result := &ManualScanResult{}
+	if s.now().Before(next) {
+		result.ScanWatchResult = ScanWatchResult{WatchID: w.ID, PublicationID: w.PublicationID, Outcome: "skipped", Error: &ErrorView{Code: "scan_rate_limited", Message: "wait until next_allowed_at before retrying"}}
+	} else {
+		result.ScanWatchResult = s.scanWatch(ctx, *w, true)
+		if ctx.Err() != nil {
+			return nil, newError("scan_interrupted", "check get_watch before retrying", ctx.Err())
+		}
+		w, err = q.GetWatch(ctx, id)
+		if err != nil {
+			return nil, mapError(err)
+		}
+	}
+	observation, err := q.GetObservation(ctx, w.PublicationID)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	if activeWatch(w) {
+		next = manualAllowedAt(w)
+		result.NextAllowedAt = &next
+	}
+	result.LastSuccessAt = w.LastSuccessAt
+	result.Partial = result.Error != nil || observation == nil || !observation.Complete
+	if observation != nil {
+		result.Generation = fmt.Sprintf("g%d", observation.Generation)
+	}
+	return result, nil
+}
+
+func (s *Service) scanWatch(parent context.Context, watch domain.Watch, activeOnly bool) ScanWatchResult {
 	start := s.now()
 	ctx, cancel := context.WithTimeout(parent, s.watchTimeout())
 	defer cancel()
 	result := ScanWatchResult{WatchID: watch.ID, PublicationID: watch.PublicationID}
-	events, outcome, mode, err := s.scanOne(ctx, watch)
+	events, outcome, mode, err := s.scanOne(ctx, watch, activeOnly)
 	result.DurationMS = s.now().Sub(start).Milliseconds()
 	if err != nil {
 		appErr := mapError(err)
@@ -114,13 +191,19 @@ func (s *Service) scanWatch(parent context.Context, watch domain.Watch) ScanWatc
 	return result
 }
 
-func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string, string, error) {
+func (s *Service) scanOne(ctx context.Context, watch domain.Watch, activeOnly bool) (int, string, string, error) {
 	start := s.now()
 	b, err := s.loadBundle(ctx, s.store.Queries(), watch.ID)
 	if err != nil {
 		return 0, "", "", err
 	}
+	if activeOnly && !activeWatch(b.watch) {
+		return 0, "", "", newError("watch_inactive", "watch is paused or removed", nil)
+	}
 	snapshot, fetchErr := s.sources.FetchByKind(ctx, b.source.Kind, b.publication.OriginalURL)
+	if activeOnly && ctx.Err() != nil {
+		fetchErr = newError(source.CodeSourceTimeout, "scan interrupted, check get_watch before retry", ctx.Err())
+	}
 	if fetchErr != nil {
 		s.recordFailure(b, start, fetchErr)
 		return 0, "", "", fetchErr
@@ -135,6 +218,11 @@ func (s *Service) scanOne(ctx context.Context, watch domain.Watch) (int, string,
 		fresh, loadErr := s.loadBundle(ctx, q, watch.ID)
 		if loadErr != nil {
 			return loadErr
+		}
+		if activeOnly && !activeWatch(fresh.watch) {
+			// Charge an interrupted attempt to the retry window, but never
+			// publish the fetched snapshot after a pause.
+			return newError("watch_inactive", "watch paused before the scan committed", nil)
 		}
 		if fresh.watch.RemovedAt != nil {
 			outcome = "skipped"

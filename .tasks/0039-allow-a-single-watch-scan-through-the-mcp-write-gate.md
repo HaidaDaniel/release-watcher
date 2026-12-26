@@ -1,7 +1,7 @@
 # Task 0039 - Allow a single watch scan through the MCP write gate
 
-State: todo
-Owner: none
+State: review
+Owner: codex-uml-w1-rw39
 Mode: mvp
 Lane: implementation
 Type: feature
