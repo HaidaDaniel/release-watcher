@@ -1,7 +1,7 @@
 # Task 0041 - Qualify watcher upgrade and private MCP on NAS
 
-State: todo
-Owner: none
+State: review
+Owner: codex-rw-nas
 Mode: mvp
 Lane: deployment
 Type: deployment
