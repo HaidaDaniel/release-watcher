@@ -167,3 +167,9 @@ W0 priority review. 0039 is a prerequisite for the 0041 server candidate. The co
 0041 · In progress. The operator authorized the vdndisk window, Safe backups and a short isolated restore before upgrading to 78b0505 with rollback on error. Keep the original TLS trust, separate storage and private credentials. No external calls or downloader activation in these checks.
 
 0041 · In review. The operator chose to keep existing write access and daily checks. [Live report](uml-watcher-rollout.md) records verified Safe recovery, schema 3 → 4 rehearsal, incompatible archive refusal, switch to 78b0505, SDK checks on both sides of a restart, all previous records retained and the original timer active.
+
+0041 · Done. Verified the NAS deployment of 78b0505 on candidate `1028eb793eb545d1f38d1c4bc70cf80073a7e70c`. Automated and observed evidence, independent review, gate and pre-push verification passed.
+
+```json
+{"runId":"verify-1798448069075-3bm0dg","status":"done","role":"implement","commitIds":["1028eb7"],"diffId":"candidate:50c235829b1f0369a1dca9c9d5e8049dbeda0364ed1803cddf302d14a334c933","provenance":{"owner":"codex-rw-nas","reviewer":"codex-watch41-review-a","platform":"codex","model":"gpt-6"},"evidence":["evidence-1798448069230-t21l7h","evidence-1798448069784-33dyk3","evidence-1798448179317-xfq0jb"],"reviewFindings":[],"reason":"Real Watcher upgrade and recovery confirmed with no external source call."}
+```
